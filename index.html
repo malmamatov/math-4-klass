@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Математика 4 класс</title>
+<meta name="claude:search" content="Тренажёр по математике для 4 класса в виде школьной тетради в клетку. Ребёнок решает примеры столбиком, деление уголком, уравнения, задачи на движение и другие темы по шагам, а каждый шаг проверяется. За верные решения начисляются монеты, а ошибки собираются в тетрадь для работы над ошибками. Есть магазин подсказок, награды и раздел для родителей с обменом монет.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Caveat:wght@600;700&display=swap">
+<style>
+/* VOICE everyday learning for a 10-year-old: bright, warm, encouraging, never noisy
+   IDEA a school exercise book in squares: blue ink for work, the teacher's red pen for corrections, gold coins as stickers
+   PICTURE the live work itself: column sums on the grid, the division corner growing, drawings of rectangles, roads and fraction bars
+   COLOUR white squared paper, notebook-cover blue, red pen, coin gold; night = dark slate notebook with pale ink
+   TYPE Nunito 800/900 for headings and digits, Nunito text, Caveat for the teacher's handwritten remarks
+   LAYOUT tablet landscape: work area + keypad column on the right; portrait/phone: work area with keypad docked at the bottom */
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#121726);--grid:light-dark(#e3ebf7,#1d2640);--ink:light-dark(#1b2240,#e8ecf8);--muted:light-dark(#566086,#9aa3c4);
+--blue:light-dark(#2448c8,#86a0ff);--cover:light-dark(#2448c8,#1a2b6e);--red:light-dark(#d4261d,#ff6f63);--green:light-dark(#12825a,#4fd39a);
+--gold:#f2b01e;--goldd:#a86d00;--card:light-dark(#ffffff,#1a2034);--line:light-dark(#ccd6ec,#2e3858);--soft:light-dark(#eef3ff,#1f2944);
+--yel:light-dark(#fff4c9,#3d3410);--redsoft:light-dark(#fff0ee,#3a1c1c);--greensoft:light-dark(#e8f8f0,#14352a);--cw:46px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.field:focus-visible,.cell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);text-wrap:balance}
+h2{font-size:26px}
+h3{font-size:19px}
+.top{background:var(--cover);color:#fff;padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right));padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:20;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.topin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;margin-right:auto;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;padding:0}
+.brand b{background:#fff;color:var(--cover);border-radius:10px;padding:2px 8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#fff;font-weight:800;padding:9px 13px;border-radius:12px;min-height:44px;position:relative;opacity:.82}
+nav button.on{background:rgba(255,255,255,.18);opacity:1}
+nav button .cnt{background:var(--red);color:#fff;border-radius:10px;font-size:13px;padding:0 6px;margin-left:4px}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;color:#3b2a00;font-weight:900;font-size:20px;border-radius:30px;padding:4px 14px 4px 5px;min-height:44px}
+.pill svg{width:34px;height:34px}
+.streak{display:flex;align-items:center;gap:4px;font-weight:900;background:rgba(255,255,255,.14);border-radius:30px;padding:6px 12px;min-height:44px}
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+.view{display:none}.view.on{display:block}
+.hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:18px;align-items:end;margin-bottom:20px}
+.hello p{margin:6px 0 0;color:var(--muted);font-weight:700}
+.goal{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.goal .row{display:flex;justify-content:space-between;font-weight:800}
+.meter{height:14px;background:var(--soft);border-radius:10px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffcf4a);border-radius:10px;transition:width .4s}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;min-height:118px;align-items:center}
+.tcard:hover{border-color:var(--blue)}
+.tcard:active{transform:scale(.98)}
+.gl{grid-row:span 3;width:64px;height:64px;border-radius:16px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-weight:900;font-size:24px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+.tcard b{font-size:18px;line-height:1.15}
+.tcard small{color:var(--muted);font-weight:700;font-size:14px;line-height:1.3}
+.stars{display:flex;gap:2px;align-items:center;font-size:13px;color:var(--muted);font-weight:800}
+.stars svg{width:18px;height:18px}
+.foot{margin-top:28px;color:var(--muted);font-size:14px;font-weight:700}
+/* task */
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.sheet{background:transparent;min-height:300px}
+.thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.back,.ghost{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;min-height:44px}
+.lvl{font-weight:800;color:var(--muted);font-size:15px}
+.hintb{margin-left:auto;background:var(--yel);border:2px solid var(--gold);border-radius:14px;padding:8px 14px;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px}
+.hintb svg{width:24px;height:24px}
+.prompt{font-size:20px;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.prompt .big{font-size:30px;font-weight:900;color:var(--blue);display:block;margin-top:4px;letter-spacing:.01em}
+.pic{display:flex;justify-content:center;margin:4px 0 14px}
+.pic svg{width:100%;max-width:520px;height:auto;color:var(--ink)}
+.step{border-left:4px solid var(--line);padding:4px 0 10px 16px;margin:0 0 6px}
+.step.cur{border-color:var(--blue)}
+.step.done{border-color:var(--green)}
+.sq{font-weight:700;font-size:18px;margin-bottom:8px}
+.step.done .sq{color:var(--muted)}
+.sc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field{display:inline-flex;align-items:center;justify-content:flex-end;min-width:140px;height:54px;padding:0 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:26px;font-weight:900;color:var(--blue);white-space:nowrap}
+.field.on{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+.field.ok{border-color:var(--green);color:var(--green)}
+.field.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.unit{font-weight:800;font-size:20px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 18px;font-weight:800;font-size:20px;min-height:54px;text-align:left}
+.opt:not(:disabled):hover{border-color:var(--blue)}
+.opt.ok{border-color:var(--green);background:var(--greensoft);color:var(--green)}
+.opt.bad{border-color:var(--red);background:var(--redsoft);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.step.done .opt:not(.ok){display:none}
+.expr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;font-size:30px;font-weight:900;padding-top:6px}
+.tk{padding:0 2px}
+.op{position:relative;background:var(--soft);border:3px solid var(--line);border-radius:12px;min-width:48px;height:54px;font-size:30px;font-weight:900;color:var(--blue)}
+.op i{position:absolute;top:-14px;left:50%;transform:translateX(-50%);min-width:26px;height:26px;border-radius:13px;background:var(--blue);color:#fff;font:900 16px/26px Nunito,sans-serif;font-style:normal;display:none}
+.op.sel i{display:block}
+.op.sel{border-color:var(--blue)}
+.pen{font-family:Caveat,cursive;font-size:25px;line-height:1.25;color:var(--red);background:var(--redsoft);border-radius:14px;padding:10px 14px;margin-top:10px}
+.pen b{font-family:Nunito,sans-serif;font-size:16px;font-weight:900;display:block}
+.pen.fixed{color:var(--green);background:var(--greensoft)}
+.note{background:var(--yel);border:2px dashed var(--gold);border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700}
+/* column */
+.colw{overflow-x:auto;padding:8px 2px 4px}
+.col{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.crow{display:grid;grid-template-columns:repeat(var(--n),var(--cw));justify-content:start}
+.cell{width:var(--cw);height:var(--cw);display:grid;place-items:center;font-size:30px;font-weight:900}
+.cell.in{border:2px dashed var(--line);border-radius:10px;background:var(--paper);color:var(--blue);margin:1px;width:calc(var(--cw) - 2px);height:calc(var(--cw) - 2px);cursor:pointer}
+.cell.sm{height:30px;font-size:18px;color:var(--muted)}
+.cell.in.sm{height:28px;border-width:1px}
+.cell.in.on{border:3px solid var(--blue);background:var(--soft)}
+.cell.ok{border-style:solid;border-color:var(--green);color:var(--green)}
+.cell.bad{border-style:solid;border-color:var(--red);color:var(--red);background:var(--redsoft)}
+.cell.miss{border-color:var(--gold);background:var(--yel)}
+.cell.sign{color:var(--muted)}
+.bar{height:3px;background:var(--ink);margin:4px 0;border-radius:2px}
+.clabel{font-size:14px;color:var(--muted);font-weight:800;margin:6px 0 2px}
+/* division corner */
+.corner{display:flex;align-items:flex-start;gap:0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px;overflow-x:auto;width:max-content;max-width:100%}
+.lad .r{display:grid;grid-template-columns:repeat(var(--n),32px)}
+.lad span{height:36px;display:grid;place-items:center;font-size:26px;font-weight:900}
+.lad span.u{border-bottom:3px solid var(--ink)}
+.lad span.m{color:var(--muted)}
+.lad .r.dv span{color:var(--ink)}
+.lad .r:not(.dv) span{color:var(--blue)}
+.dvr{border-left:3px solid var(--ink);padding-left:10px;margin-left:6px}
+.dvr .d{font-size:26px;font-weight:900;height:36px;border-bottom:3px solid var(--ink);padding-right:14px;display:flex;align-items:center}
+.dvr .q{font-size:26px;font-weight:900;color:var(--blue);height:36px;display:flex;align-items:center;letter-spacing:.12em;min-width:60px}
+/* number classes table */
+.cls{border-collapse:collapse;font-weight:800;margin:0 auto}
+.cls th,.cls td{border:2px solid var(--line);padding:4px 8px;text-align:center}
+.cls th{font-size:13px;color:var(--muted)}
+.cls td{font-size:24px;color:var(--blue);min-width:34px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 3px;font-weight:900}
+.fr i{font-style:normal}
+.fr i:first-child{border-bottom:2px solid currentColor;padding:0 3px 2px}
+.fr i:last-child{padding-top:2px}
+/* keypad */
+.pad{position:sticky;top:84px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{height:62px;border-radius:16px;border:2px solid var(--line);background:var(--paper);font-size:28px;font-weight:900}
+.keys button:active{background:var(--soft);transform:scale(.96)}
+.keys .fn{font-size:18px;color:var(--muted)}
+.act{width:100%;margin-top:10px;height:64px;border:0;border-radius:18px;background:var(--blue);color:#fff;font-size:22px;font-weight:900}
+.act:disabled{opacity:.45}
+.act.go{background:var(--green)}
+.res{border:3px solid var(--green);background:var(--greensoft);border-radius:20px;padding:18px;margin-top:16px}
+.res.err{border-color:var(--red);background:var(--redsoft)}
+.res h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.res .gain{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#3b2a00;border-radius:20px;padding:2px 12px 2px 4px;font-size:20px}
+.res .gain svg{width:28px;height:28px}
+.res ol{margin:10px 0;padding-left:22px}
+.res li{margin:6px 0}
+.res li span{display:block;font-family:Caveat,cursive;font-size:23px;color:var(--red);line-height:1.2}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:900;padding:12px 20px;min-height:52px;font-size:18px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn.green{background:var(--green)}
+/* lists */
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.list{display:grid;gap:12px}
+.erri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--red);border-radius:16px;padding:12px 14px}
+.erri p{margin:4px 0 0;font-family:Caveat,cursive;font-size:22px;color:var(--red);line-height:1.2}
+.erri small{color:var(--muted);font-weight:700}
+.empty{color:var(--muted);font-weight:700;padding:24px;text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:18px}
+.bank{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.balance{display:flex;align-items:center;gap:14px}
+.balance svg{width:84px;height:84px;flex:none}
+.balance .n{font-size:clamp(44px,7vw,64px);font-weight:900;line-height:1}
+.amt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.amt .v{font-size:30px;font-weight:900;min-width:90px;text-align:center}
+.sbtn{border:2px solid var(--line);background:var(--paper);border-radius:12px;min-width:56px;height:48px;font-weight:900;font-size:18px}
+.req{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.tag{font-size:14px;font-weight:900;border-radius:10px;padding:2px 10px;white-space:nowrap}
+.tag.wait{background:var(--yel);color:var(--goldd)}
+.tag.ok{background:var(--greensoft);color:var(--green)}
+.tag.no{background:var(--redsoft);color:var(--red)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.badge{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 12px;text-align:center}
+.badge svg{width:86px;height:86px}
+.badge b{display:block;margin-top:6px}
+.badge small{color:var(--muted);font-weight:700;font-size:14px;line-height:1.3;display:block}
+.badge.off svg{filter:grayscale(1);opacity:.35}
+.badge.off b{color:var(--muted)}
+.pin{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.pin i{width:22px;height:22px;border-radius:50%;border:3px solid var(--blue)}
+.pin i.f{background:var(--blue)}
+.pinpad{max-width:300px;margin:0 auto}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+label{font-weight:800;display:block;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=password]{font:700 17px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%;max-width:260px;min-height:46px}
+.irow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.irow input{width:auto;flex:1 1 120px}
+table.st{border-collapse:collapse;width:100%}
+table.st th,table.st td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.st td.n,table.st th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acc{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;min-width:60px}
+.acc i{display:block;height:100%;background:var(--green)}
+.log{max-height:280px;overflow:auto;font-size:15px}
+.log div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.plus{color:var(--green);font-weight:900;white-space:nowrap}.minus{color:var(--red);font-weight:900;white-space:nowrap}
+textarea{width:100%;min-height:90px;font:14px/1.4 monospace;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--paper);color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(10,15,40,.55);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:800;padding:12px 18px;border-radius:16px;z-index:60;max-width:min(92vw,520px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+.fly{position:fixed;width:40px;height:40px;z-index:70;pointer-events:none;transition:transform .8s cubic-bezier(.3,-.3,.6,1),opacity .8s}
+.sync{font-size:14px;color:var(--muted);font-weight:700}
+@media (prefers-reduced-motion:reduce){.fly{display:none}.meter i{transition:none}}
+@media(max-width:900px){
+ .tl{grid-template-columns:minmax(0,1fr)}
+ .pad{position:fixed;left:0;right:0;bottom:0;top:auto;border-radius:22px 22px 0 0;border-width:2px 0 0;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:30;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+ .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .keys button{height:52px;font-size:24px}
+ .act{margin:0;height:auto;font-size:19px}
+ #task{padding-bottom:150px}
+ .hello,.bank,.pgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){:root{--cw:38px}.cell{font-size:24px}.prompt{font-size:18px}.prompt .big{font-size:24px}.pad{grid-template-columns:minmax(0,1fr)}.act{height:52px}#task{padding-bottom:190px}.brand span{display:none}nav button{padding:8px 9px;font-size:15px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="cg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#f2b01e"/><stop offset="1" stop-color="#c98600"/></radialGradient>
+  <symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="17" fill="#a86d00"/><circle cx="20" cy="20" r="17" fill="url(#cg)"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#a86d00" stroke-width="1.6" opacity=".7"/><path d="M20 11.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fff6d4"/><path d="M9 14a12 12 0 0 1 8-6" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="#f2b01e"/><rect x="8.5" y="18" width="7" height="2" rx="1" fill="#8a6a1a"/><rect x="9.5" y="21" width="5" height="1.6" rx=".8" fill="#8a6a1a"/></symbol>
+ </defs>
+</svg>
+<header class="top"><div class="topin">
+ <button class="brand" data-go="home"><b>4</b><span>Математика</span></button>
+ <nav>
+  <button data-go="home" class="on">Темы</button>
+  <button data-go="errors">Ошибки<span class="cnt" id="errCnt" hidden></span></button>
+  <button data-go="shop">Монеты</button>
+  <button data-go="awards">Награды</button>
+  <button data-go="parent">Родителям</button>
+ </nav>
+ <div class="streak" title="Серия заданий без ошибок"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3.2C11 8 11.5 5 12 2z" fill="#ffb02e"/></svg><span id="streak">0</span></div>
+ <div class="pill" id="coinPill"><svg><use href="#coin"/></svg><span id="coins">0</span></div>
+</div></header>
+
+<main>
+ <section class="view on" id="home">
+  <div class="hello">
+   <div><h1 id="hi">Привет!</h1><p>Выбери тему и решай по шагам. За решение без ошибок получаешь монеты.</p></div>
+   <div class="goal"><div class="row"><span>Цель на сегодня</span><span id="goalTxt">0 из 10</span></div><div class="meter"><i id="goalBar" style="width:0"></i></div><small class="sync" id="goalNote">За 10 заданий в день получишь +10 монет</small></div>
+  </div>
+  <div class="topics" id="topics"></div>
+  <p class="foot">Темы подобраны по учебнику «Математика. 4 класс» (авторы А. Б. Акпаева, Л. А. Лебедева, М. Ж. Мынжасарова, Т. В. Лихобабенко). Задания каждый раз новые; когда решаешь без ошибок, они постепенно становятся сложнее.</p>
+ </section>
+
+ <section class="view" id="task">
+  <div class="tl">
+   <div class="sheet" id="sheet"></div>
+   <aside class="pad" id="pad">
+    <div class="keys" id="keys"></div>
+    <button class="act" id="act">Проверить</button>
+   </aside>
+  </div>
+ </section>
+
+ <section class="view" id="errors">
+  <h1>Работа над ошибками</h1>
+  <p style="color:var(--muted);font-weight:700;margin:8px 0 18px">Здесь собраны задания, в которых были ошибки. Реши похожее без ошибок, получи +3 монеты, и запись исчезнет.</p>
+  <div class="list" id="errList"></div>
+ </section>
+
+ <section class="view" id="shop">
+  <h1 style="margin-bottom:18px">Мои монеты</h1>
+  <div class="bank">
+   <div class="panel">
+    <div class="balance"><svg><use href="#coin"/></svg><div><div class="n" id="bal">0</div><div class="sync" id="balT"></div></div></div>
+    <h3 style="margin-top:18px">Как заработать</h3>
+    <ul style="margin:8px 0 0;padding-left:20px;font-weight:700">
+     <li>Задание без ошибок: от +5 до +7 монет (больше на высоком уровне)</li>
+     <li>Задание с исправленными ошибками: +1 монета</li>
+     <li>Каждые 5 заданий подряд без ошибок: +5</li>
+     <li>Цель дня, 10 заданий: +10</li>
+     <li>Исправленная ошибка из тетради: +3</li>
+    </ul>
+    <h3 style="margin-top:16px">На что потратить</h3>
+    <p style="margin:6px 0 0;font-weight:700">Подсказка в задании стоит <span id="hintCost">2</span> монеты. Ещё монеты можно обменять у родителей на настоящие деньги.</p>
+   </div>
+   <div class="panel">
+    <h2>Обменять у родителей</h2>
+    <p style="font-weight:700;margin:6px 0">Курс: <span id="rateTxt"></span></p>
+    <div class="amt"><button class="sbtn" data-amt="-10">−10</button><span class="v" id="amtV">10</span><button class="sbtn" data-amt="10">+10</button><button class="sbtn" data-amt="50">+50</button><button class="sbtn" data-amt="all">Все</button></div>
+    <p style="font-weight:800;margin:0 0 10px">Получу: <span id="amtT"></span></p>
+    <button class="btn" id="reqBtn">Попросить обмен</button>
+    <p class="sync" style="margin-top:8px">Монеты откладываются сразу. Если родители откажут, монеты вернутся.</p>
+    <div id="reqList" style="margin-top:12px"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="awards">
+  <h1 style="margin-bottom:6px">Награды</h1>
+  <p style="color:var(--muted);font-weight:700;margin:0 0 18px" id="awSum"></p>
+  <div class="badges" id="badges"></div>
+  <h2 style="margin:26px 0 12px">Звёзды по темам</h2>
+  <div class="panel"><table class="st" id="starTable"></table></div>
+ </section>
+
+ <section class="view" id="parent"></section>
+</main>
+
+<div class="modal" id="welcome"><div class="mbox">
+ <h2>Давай познакомимся!</h2>
+ <p style="font-weight:700">Как тебя зовут? Имя будет на главной странице.</p>
+ <input type="text" id="nameIn" maxlength="20" autocomplete="off" placeholder="Имя">
+ <div class="btns"><button class="btn" id="nameOk">Начать</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const pl=(n,f)=>{n=Math.abs(n)%100;const d=n%10;if(n>10&&n<20)return f[2];if(d>1&&d<5)return f[1];if(d===1)return f[0];return f[2]};
+const COINF=['монета','монеты','монет'];
+const coinW=n=>`${n} ${pl(n,COINF)}`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
+const rnd=len=>R(10**(len-1),10**len-1);
+const frac=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const PL=['единиц','десятков','сотен','единиц тысяч','десятков тысяч','сотен тысяч','единиц миллионов','десятков миллионов','сотен миллионов'];
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
+
+/* ---------- state & saving ---------- */
+const DEF={name:'',coins:0,earned:0,streak:0,best:0,stats:{},errors:[],log:[],requests:[],badges:[],daily:{d:'',n:0,bonus:false},days:[],fixed:0,hintsUsed:0,goals:0,settings:{pin:'1234',rate:10,hint:2},savedAt:0};
+const merge=o=>{const s=JSON.parse(JSON.stringify(DEF));Object.assign(s,o||{});s.settings=Object.assign({},DEF.settings,(o||{}).settings);s.daily=Object.assign({},DEF.daily,(o||{}).daily);return s};
+const LS='math4-state-v1';
+let S=merge(null);
+try{const j=localStorage.getItem(LS);if(j)S=merge(JSON.parse(j))}catch(e){}
+let dbRef=null,saveT=null,saving=false,again=false,syncState='local';
+function save(){S.savedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true;try{await dbRef.set({json:JSON.stringify(S),t:Date.now()})}catch(e){}saving=false;if(again){again=false;flush()}}
+function extract(r){if(!r)return null;let d=r;if(typeof r.data==='function')d=r.data();else if(r.data&&typeof r.data==='object')d=r.data;try{return d&&d.json?JSON.parse(d.json):null}catch(e){return null}}
+async function connect(){
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const db=await window.claude.use('db');const user=await window.claude.use('user');
+  if(!db||!user)return;
+  const id=await user.id();const ref=db.collection('data/users/'+id).doc('progress');
+  const remote=extract(await ref.get());
+  if(remote&&(remote.savedAt||0)>(S.savedAt||0)){S=merge(remote);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}renderAll()}
+  dbRef=ref;syncState='cloud';flush();if(cur==='parent')renderParent();
+ }catch(e){}
+}
+
+function addCoins(n,why){S.coins+=n;if(n>0)S.earned+=n;S.log.unshift({t:nowTxt(),d:n,w:why});if(S.log.length>200)S.log.length=200;renderCoins()}
+function renderCoins(){$('#coins').textContent=S.coins;$('#streak').textContent=S.streak;const n=S.errors.length;const c=$('#errCnt');c.hidden=!n;c.textContent=n}
+
+/* ---------- explanations for operations ---------- */
+function parts(n){const s=String(n);return s.split('').map((d,i)=>+d*10**(s.length-1-i)).filter(x=>x)}
+function opX(a,op,b){
+ let r,hint,full,diag=()=>'';
+ if(op==='+'){r=a+b;hint='Складывай по разрядам, начиная с единиц: единицы с единицами, десятки с десятками. Если в разряде получилось 10 или больше, 1 переходит в следующий разряд.';full=`${F(a)} + ${F(b)} = ${F(r)}.`;diag=v=>v===a-b||v===b-a?'Похоже, числа вычтены, а нужно сложить.':''}
+ if(op==='−'){r=a-b;hint='Вычитай по разрядам, начиная с единиц. Если в разряде не хватает, займи 1 у соседнего разряда слева. Проверить можно сложением.';full=`${F(a)} − ${F(b)} = ${F(r)}. Проверка: ${F(r)} + ${F(b)} = ${F(a)}.`;diag=v=>v===a+b?'Похоже, числа сложены, а нужно вычесть.':''}
+ if(op==='·'){r=a*b;const big=Math.max(a,b),sm=Math.min(a,b);
+  if(big>=10&&sm<10){const p=parts(big);hint=`Разложи ${F(big)} на разрядные слагаемые и умножь каждое на ${sm}: ${p.map(x=>F(x)+' · '+sm).join(' + ')}.`;full=`${p.map(x=>F(x)+' · '+sm).join(' + ')} = ${p.map(x=>F(x*sm)).join(' + ')} = ${F(r)}.`}
+  else if(big>=10){const p=parts(sm);hint=`Умножь ${F(big)} по частям: ${p.map(x=>F(big)+' · '+x).join(' + ')}.`;full=`${p.map(x=>F(big)+' · '+x).join(' + ')} = ${p.map(x=>F(big*x)).join(' + ')} = ${F(r)}.`}
+  else{hint=`Вспомни таблицу умножения на ${sm}.`;full=`${a} · ${b} = ${r}.`}
+  diag=v=>v===a+b?'Похоже, числа сложены, а нужно умножить.':''}
+ if(op===':'){r=a/b;hint=`Подбери число, которое при умножении на ${F(b)} даст ${F(a)}. Большое число удобно делить по частям.`;full=`${F(a)} : ${F(b)} = ${F(r)}, потому что ${F(r)} · ${F(b)} = ${F(a)}.`;diag=v=>v===a*b?'Похоже, числа умножены, а нужно разделить.':v===a-b?'Похоже, числа вычтены, а нужно разделить.':''}
+ return{r,hint,full,diag};
+}
+function alts(x,op,y){const out=[];for(const o of ['+','−','·',':']){if(o===op)continue;if(o==='−'&&x<=y)continue;if(o===':'&&(y<=1||x%y))continue;out.push(`${F(x)} ${o} ${F(y)}`)}return shuffle(out).slice(0,2)}
+function calcStep(q,x,op,y,unit){const o=opX(x,op,y);return{type:'num',q,ans:o.r,unit,hint:o.hint,full:o.full,diag:o.diag}}
+function actSteps(i,what,x,op,y,unit,why){const e=`${F(x)} ${op} ${F(y)}`;return[
+ {type:'choice',q:`<b>${i}-е действие.</b> ${what}. Какое выражение подходит?`,opts:shuffle([e,...alts(x,op,y)]),ans:e,hint:why,full:`${why} Значит, ${e}.`},
+ calcStep(`Вычисли: ${e} = ?`,x,op,y,unit)]}
+
+/* ---------- pictures ---------- */
+function classTable(n){const s=String(n).padStart(9,' ');const d=s.split('');const head=['сот.','дес.','ед.'];
+ return `<table class="cls"><tr><th colspan="3">Класс миллионов</th><th colspan="3">Класс тысяч</th><th colspan="3">Класс единиц</th></tr><tr>${[0,1,2].map(()=>head.map(h=>`<th>${h}</th>`).join('')).join('')}</tr><tr>${d.map(x=>`<td>${x.trim()}</td>`).join('')}</tr></table>`}
+function rectSvg(a,b,la,lb,sq){const W=300,H=190,k=Math.min(220/a,130/b);const w=a*k,h=b*k,x=(W-w)/2,y=(H-h)/2+6;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Чертёж"><defs><pattern id="g5" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="currentColor" stroke-opacity=".12"/></pattern></defs><rect x="${x+5}" y="${y+5}" width="${w}" height="${h}" rx="3" fill="currentColor" opacity=".08"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#86a0ff" fill-opacity=".22" stroke="#2448c8" stroke-width="3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g5)"/>${sq?'':`<text x="${W/2}" y="${y-8}" text-anchor="middle" font-weight="900" font-size="17" fill="currentColor">${la}</text>`}<text x="${x+w+8}" y="${y+h/2+6}" font-weight="900" font-size="17" fill="currentColor">${lb}</text></svg>`}
+function moveSvg(kind,l1,l2,mid){const W=520,H=130;const road=`<rect x="10" y="74" width="500" height="16" rx="8" fill="currentColor" opacity=".12"/>`;
+ const dot=(x,c,t)=>`<circle cx="${x}" cy="82" r="11" fill="${c}"/><text x="${x}" y="118" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${t}</text>`;
+ const arr=(x1,x2,c,t)=>{const d=x2>x1?1:-1;return `<line x1="${x1}" y1="50" x2="${x2-d*10}" y2="50" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${x2} 50 l${-d*14} -8 v16z" fill="${c}"/><text x="${(x1+x2)/2}" y="38" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">${t}</text>`};
+ const brace=(x1,x2,t)=>`<path d="M${x1} 100 v6 H${x2} v-6" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><text x="${(x1+x2)/2}" y="126" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${t}</text>`;
+ let g='';
+ if(kind==='one')g=road+dot(40,'#2448c8','старт')+arr(60,300,'#2448c8',l1)+`<circle cx="480" cy="82" r="8" fill="#d4261d"/>`+brace(40,480,mid);
+ if(kind==='meet')g=road+dot(30,'#2448c8','')+dot(490,'#d4261d','')+arr(50,200,'#2448c8',l1)+arr(470,320,'#d4261d',l2)+`<text x="260" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">встреча</text>`+brace(30,490,mid);
+ if(kind==='apart')g=road+dot(260,'#12825a','')+arr(240,60,'#2448c8',l1)+arr(280,460,'#d4261d',l2)+brace(30,490,mid);
+ if(kind==='chase')g=road+dot(30,'#2448c8','')+dot(200,'#d4261d','')+arr(50,190,'#2448c8',l1)+arr(220,360,'#d4261d',l2)+brace(30,200,mid);
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Схема движения">${g}</svg>`}
+function fracSvg(n,d){const W=440,w=(W-20)/d;let g='';for(let i=0;i<d;i++)g+=`<rect x="${10+i*w}" y="14" width="${w}" height="46" fill="${i<n?'#2448c8':'none'}" fill-opacity="${i<n?.75:0}" stroke="currentColor" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 ${W} 74" role="img" aria-label="Полоска разделена на ${d} частей, закрашено ${n}">${g}</svg>`}
+
+/* ---------- generators ---------- */
+const NAMES=[['Айгерим','f'],['Дана','f'],['Алия','f'],['Мадина','f'],['Арман','m'],['Ерлан','m'],['Тимур','m'],['Нурлан','m']];
+const vb=(g,m,f)=>g==='f'?f:m;
+
+function genNum(l){
+ const kind=pick(['write','count','cmp']);
+ if(kind==='write'){
+  const mil=l===1?0:R(1,l===2?9:99);const th=pick([R(1,999),R(1,99),R(1,9)]);const un=pick([R(1,999),R(1,99),R(1,9),0]);
+  const n=mil*1e6+th*1e3+un;const len=String(n).length;
+  const words=(mil?`${mil} млн `:'')+`${th} тыс. `+(un?un:'');
+  const pad=(mil?mil+' | ':'')+(mil?String(th).padStart(3,'0'):th)+' | '+String(un).padStart(3,'0');
+  const bad=+(`${mil||''}${th}${un||''}`);
+  return{kind:'steps',short:`Запиши число: ${words}`,text:`Запиши число цифрами: <span class="big">${words.trim()}</span>`,steps:[
+   {type:'choice',q:'Сколько цифр будет в записи этого числа?',opts:shuffle([...new Set([len,len-1,len+1,len-2].filter(x=>x>0))]).slice(0,4).map(String),ans:String(len),hint:'В каждом классе (единиц, тысяч) должно быть ровно три цифры. Только самый старший класс может быть короче.',full:`Классы: ${pad}. Всего ${len} цифр.`},
+   {type:'num',q:'Запиши число цифрами (пробелы не нужны):',ans:n,hint:'Пиши по классам слева направо. Если в разряде ничего нет, ставим 0. В классе тысяч и в классе единиц по три цифры.',full:`По классам: ${pad}, получается ${F(n)}.`,diag:v=>v===bad&&bad!==n?'Пропущены нули! Пустые разряды заполняем нулями, чтобы в каждом классе было три цифры.':''}],pic:classTable(n).replace(/<td>\d<\/td>/g,'<td>?</td>')}
+ }
+ if(kind==='count'){
+  const N=l===1?R(10000,99999):l===2?R(100000,999999):R(1000000,9999999);
+  const p=pick(l===1?[[1,'десятков',10],[2,'сотен',100]]:[[1,'десятков',10],[2,'сотен',100],[3,'тысяч',1000]]);
+  const s=String(N);const dg=+s[s.length-1-p[0]];const all=Math.floor(N/p[2]);const cut=s.length-p[0];
+  return{kind:'steps',short:`Сколько всего ${p[1]} в числе ${F(N)}`,text:`Сколько всего ${p[1]} в числе <span class="big">${F(N)}</span>`,pic:classTable(N),steps:[
+   {type:'num',q:`Какая цифра стоит в разряде ${p[1]==='тысяч'?'единиц тысяч':p[1]}?`,ans:dg,hint:'Считай разряды справа налево: единицы, десятки, сотни, единицы тысяч…',full:`В разряде ${p[1]==='тысяч'?'единиц тысяч':p[1]} стоит цифра ${dg}.`},
+   {type:'num',q:`Сколько <b>всего</b> ${p[1]} в числе?`,ans:all,hint:`Закрой пальцем ${p[0]} последн${p[0]===1?'юю цифру':'ие цифры'} справа. Число, которое осталось, и есть ответ.`,full:`Закрываем ${p[0]} цифр${p[0]===1?'у':'ы'} справа: ${s.slice(0,cut)}|${s.slice(cut)}. Всего ${F(all)} ${p[1]}.`,diag:v=>v===dg?'Это только цифра одного разряда. «Всего» значит: сколько получится, если закрыть младшие разряды.':''}]}
+ }
+ const len=l===1?R(4,5):l===2?R(5,6):R(6,7);let a=rnd(len),b;
+ if(Math.random()<.35){b=rnd(len+pick([-1,1]))}else{const s=String(a).split('');const i=R(0,len-1);let nd;do{nd=R(i?0:1,9)}while(nd===+s[i]);s[i]=nd;b=+s.join('')}
+ const la=String(a).length,lb=String(b).length;const sign=a>b?'>':a<b?'<':'=';
+ const dc=la>lb?'В первом больше':la<lb?'Во втором больше':'Поровну';
+ let why;if(la!==lb)why=`В числе ${F(la>lb?a:b)} больше цифр, значит, оно больше: ${F(a)} ${sign} ${F(b)}.`;else{const sa=String(a),sb=String(b);let i=0;while(sa[i]===sb[i])i++;why=`Цифр поровну. Сравниваем слева направо. Первые разные цифры — в разряде ${PL[la-1-i]}: ${sa[i]} ${sa[i]>sb[i]?'>':'<'} ${sb[i]}. Значит, ${F(a)} ${sign} ${F(b)}.`}
+ return{kind:'steps',short:`Сравни ${F(a)} и ${F(b)}`,text:`Сравни числа: <span class="big">${F(a)} &nbsp;?&nbsp; ${F(b)}</span>`,steps:[
+  {type:'choice',q:'Сначала посчитай цифры. В каком числе их больше?',opts:['В первом больше','Во втором больше','Поровну'],ans:dc,hint:'Посчитай цифры в каждом числе. Число, в котором цифр больше, — больше.',full:`В первом числе ${la} цифр, во втором ${lb}.`},
+  {type:'choice',q:'Какой знак поставить?',opts:['>','<','='],ans:sign,hint:'Если цифр поровну, сравнивай по разрядам слева направо, пока не найдёшь разные цифры.',full:why}]}
+}
+
+function genAddSub(l){
+ const op=pick(['+','−']);const len=l===1?R(4,5):l===2?R(5,6):R(6,7);
+ let a=rnd(len),b=rnd(len-R(0,1));
+ if(op==='−'){if(l>=2&&Math.random()<.5){const s=String(a).split('');for(let k=0;k<R(1,2);k++)s[R(1,len-1)]='0';a=+s.join('')}if(a<=b)b=R(Math.floor(a/3),a-1)}
+ return{kind:'col',op,a,b,short:`${F(a)} ${op} ${F(b)}`,text:`Реши столбиком: <span class="big">${F(a)} ${op} ${F(b)}</span>`}
+}
+function genMul(l){
+ let a,b;
+ if(l===1){a=R(100,999);b=R(2,9)}else if(l===2){if(Math.random()<.5){a=R(1000,9999);b=R(3,9)}else{a=R(100,499);b=R(12,39)}}else{a=R(200,2999);b=R(12,89)}
+ if(b>=10&&b%10===0)b+=R(1,9);
+ return{kind:'col',op:'·',a,b,short:`${F(a)} · ${b}`,text:`Реши столбиком: <span class="big">${F(a)} · ${b}</span>`}
+}
+
+function genDiv(l){
+ let d,q;
+ if(l===1){d=R(2,9);q=R(12,199)}else if(l===2){d=R(3,9);q=pick([R(101,999),R(1001,1999),R(201,809)]);if(Math.random()<.5){const s=String(q).split('');s[1]='0';q=+s.join('')}}else{d=R(12,38);q=R(21,309)}
+ const rem=l===3&&Math.random()<.4?R(1,d-1):0;const a=d*q+rem;
+ const D=String(a).split('').map(Number);
+ let k=1,X=D[0];while(X<d){X=X*10+D[k];k++}
+ const nq=D.length-k+1;const steps=[];let pos=k-1;
+ steps.push({type:'num',q:`Найди первое неполное делимое: какое число возьмём слева от ${F(a)}?`,ans:X,meta:{role:'first'},hint:`Берём слева столько цифр, чтобы число было не меньше делителя ${d}.`,full:k>1?`${D.slice(0,k-1).join('')} меньше ${d}, поэтому берём ${k} цифр${k>1&&k<5?'ы':''}: ${X}.`:`${X} не меньше ${d}, значит, берём одну цифру: ${X}.`,diag:v=>v<d?`${v} меньше ${d} — на него нельзя разделить так, чтобы получилось хотя бы 1. Возьми ещё цифру.`:''});
+ steps.push({type:'num',q:'Сколько цифр будет в частном?',ans:nq,meta:{role:'count'},hint:'Первое неполное делимое даёт одну цифру частного. Каждая следующая цифра делимого даёт ещё одну.',full:`Первое неполное делимое (${X}) — 1 цифра частного, и ещё ${D.length-k} цифр делимого осталось: 1 + ${D.length-k} = ${nq}.`});
+ let r=0;
+ while(true){
+  const qd=Math.floor(X/d);
+  steps.push({type:'num',q:`Сколько раз ${d} содержится в ${X}? Это цифра частного.`,ans:qd,meta:{role:'q'},hint:`Подбирай: какое наибольшее число, умноженное на ${d}, не больше ${X}?`,full:qd===0?`${X} меньше ${d}, поэтому в частном пишем 0.`:`${d} · ${qd} = ${d*qd} — не больше ${X}, а ${d} · ${qd+1} = ${d*(qd+1)} — уже больше. Значит, ${qd}.`,diag:v=>v*d>X?`Слишком много: ${d} · ${v} = ${v*d}, а это больше ${X}.`:X-v*d>=d?`Мало: останется ${X-v*d}, а остаток должен быть меньше делителя ${d}.`:''});
+  if(qd>0){
+   steps.push({type:'num',q:`Умножь: ${qd} · ${d} = ?`,ans:qd*d,meta:{role:'p',end:pos},hint:`Умножь цифру частного ${qd} на делитель ${d}.`,full:`${qd} · ${d} = ${qd*d}.`});
+   steps.push({type:'num',q:`Вычти: ${X} − ${qd*d} = ?`,ans:X-qd*d,meta:{role:'r',end:pos},hint:'Вычитай аккуратно. Остаток всегда меньше делителя.',full:`${X} − ${qd*d} = ${X-qd*d}.`});
+  }
+  r=X-qd*d;
+  if(pos>=D.length-1)break;
+  pos++;const nx=r*10+D[pos];
+  steps.push({type:'num',q:`Снеси следующую цифру делимого (${D[pos]}). Какое число получилось?`,ans:nx,meta:{role:'x',end:pos},hint:`Припиши цифру ${D[pos]} справа к остатку ${r}.`,full:`К остатку ${r} приписываем ${D[pos]}: получается ${nx}.`});
+  X=nx;
+ }
+ steps.push({type:'num',q:'Чему равен остаток?',ans:r,meta:{role:'rem'},hint:'Остаток — это число, которое получилось после последнего вычитания.',full:`Последнее вычитание дало ${r}.`});
+ steps.push({type:'num',q:'Запиши ответ — частное:',ans:q,meta:{role:'quot'},hint:'Прочитай все цифры частного, которые ты записал(а) под делителем.',full:`Частное: ${F(q)}${r?`, остаток ${r}`:''}. Проверка: ${F(q)} · ${d}${r?` + ${r}`:''} = ${F(a)}.`});
+ return{kind:'steps',short:`${F(a)} : ${d}`,text:`Раздели уголком: <span class="big">${F(a)} : ${d}</span>${rem?'<small style="font-weight:700;color:var(--muted)">Будет остаток.</small>':''}`,steps,vis:divVis,a,d}
+}
+function divVis(t){
+ const D=String(t.a).split('');const n=D.length+1;const lines=[];const qs=[];
+ for(const s of t.steps){if(!s.ok)break;const m=s.meta||{};
+  if(m.role==='q')qs.push(s.ans);
+  if(m.role==='p')lines.push({v:s.ans,end:m.end,u:true});
+  if(m.role==='r')lines.push({v:s.ans,end:m.end});
+  if(m.role==='x'){const L=lines[lines.length-1];const it={v:s.ans,end:m.end};if(L&&!L.u)lines[lines.length-1]=it;else lines.push(it)}}
+ const row=(v,end,u,cls)=>{const ds=String(v).split('');const st=end-ds.length+1;const cells=Array(n).fill('<span></span>');ds.forEach((x,i)=>cells[st+i+1]=`<span class="${u?'u':''}">${x}</span>`);if(u)cells[st]='<span class="m">−</span>';return `<div class="r ${cls||''}">${cells.join('')}</div>`};
+ return `<div class="corner"><div class="lad" style="--n:${n}">${row(t.a,D.length-1,false,'dv')}${lines.map(L=>row(L.v,L.end,L.u)).join('')}</div><div class="dvr"><div class="d">${t.d}</div><div class="q">${qs.join('')||'&nbsp;'}</div></div></div>`;
+}
+
+const ORDER_RULE='Порядок действий: сначала то, что в скобках; потом умножение и деление по порядку слева направо; в конце сложение и вычитание слева направо.';
+function genOrd(l){
+ const T1=()=>{const b=l===1?R(2,9):R(12,99),c=R(2,9),a=l===1?R(10,99):R(100,999),d=R(5,a+b*c-1);return{tk:[a,'+',b,'·',c,'−',d],ops:[1,3,5],ord:[3,1,5],cm:[[b,'·',c],[a,'+',b*c],[a+b*c,'−',d]]}};
+ const T2=()=>{const a=l===1?R(20,99):R(100,999),b=R(1,a-2),c=R(2,9),d=R(1,99);return{tk:['(',a,'−',b,')','·',c,'+',d],ops:[2,5,7],ord:[2,5,7],cm:[[a,'−',b],[a-b,'·',c],[(a-b)*c,'+',d]]}};
+ const T3=()=>{const b=R(2,9),k=R(2,l>1?120:12),a=b*k,c=R(2,9),d=R(2,l>1?99:9);return{tk:[a,':',b,'+',c,'·',d],ops:[1,3,5],ord:[1,5,3],cm:[[a,':',b],[c,'·',d],[k,'+',c*d]]}};
+ const T4=()=>{const d=R(2,9),m=R(2,l>1?99:12),s=d*m,b=R(1,s-1),c=s-b,a=R(m+1,m+(l>1?900:90));return{tk:[a,'−','(',b,'+',c,')',':',d],ops:[1,4,7],ord:[4,7,1],cm:[[b,'+',c],[s,':',d],[a,'−',m]]}};
+ const T5=()=>{const a=R(12,99),b=R(2,9),d=R(2,9),k=R(2,Math.min(50,a*b-1)),c=d*k,e=R(10,99);return{tk:[a,'·',b,'−',c,':',d,'+',e],ops:[1,3,5,7],ord:[1,5,3,7],cm:[[a,'·',b],[c,':',d],[a*b,'−',k],[a*b-k,'+',e]]}};
+ const T6=()=>{const a=R(10,99),b=R(10,99),c=R(2,9),d=R(2,5),e=R(2,5);return{tk:['(',a,'+',b,')','·',c,'−',d,'·',e],ops:[2,5,7,9],ord:[2,5,9,7],cm:[[a,'+',b],[a+b,'·',c],[d,'·',e],[(a+b)*c,'−',d*e]]}};
+ const t=pick(l===1?[T1,T2,T3]:l===2?[T1,T2,T3,T4]:[T3,T4,T5,T6])();
+ const expr=t.tk.map(x=>typeof x==='number'?F(x):x).join(' ').replace(/\( /g,'(').replace(/ \)/g,')');
+ const steps=[{type:'order',q:'Расставь порядок действий: нажимай на знаки по очереди — сначала на первое действие, потом на второе…',tokens:t.tk,opsIdx:t.ops,ans:t.ord,hint:ORDER_RULE,full:`${ORDER_RULE} Здесь: ${t.cm.map((c,i)=>`${i+1}) ${F(c[0])} ${c[1]} ${F(c[2])}`).join('; ')}.`}];
+ t.cm.forEach((c,i)=>steps.push(calcStep(`<b>${i+1}-е действие:</b> ${F(c[0])} ${c[1]} ${F(c[2])} = ?`,c[0],c[1],c[2])));
+ steps[steps.length-1].q+=' Это значение всего выражения.';
+ return{kind:'steps',short:expr,text:`Найди значение выражения: <span class="big">${expr}</span>`,steps};
+}
+
+const COMP={'слагаемое':'Из суммы вычесть известное слагаемое','уменьшаемое':'К разности прибавить вычитаемое','вычитаемое':'Из уменьшаемого вычесть разность','множитель':'Произведение разделить на известный множитель','делимое':'Частное умножить на делитель','делитель':'Делимое разделить на частное'};
+const NAMEHINT={'+':'В записи a + b = c числа a и b — слагаемые, c — сумма.','−':'В записи a − b = c: a — уменьшаемое, b — вычитаемое, c — разность.','·':'В записи a · b = c: a и b — множители, c — произведение.',':':'В записи a : b = c: a — делимое, b — делитель, c — частное.'};
+function genEq(l){
+ const ty=pick(['x+a','a+x','x-a','a-x','x*a','a*x','x:a','a:x']);
+ const big=()=>l===1?R(100,999):R(1000,99999);
+ let x,a,b,left,comp,calc,op;
+ if(ty==='x+a'||ty==='a+x'){x=big();a=big();b=x+a;op='+';left=ty==='x+a'?`x + ${F(a)}`:`${F(a)} + x`;comp='слагаемое';calc=[b,'−',a]}
+ if(ty==='x-a'){x=big();a=R(10,x-1);b=x-a;op='−';left=`x − ${F(a)}`;comp='уменьшаемое';calc=[b,'+',a]}
+ if(ty==='a-x'){a=big();x=R(10,a-1);b=a-x;op='−';left=`${F(a)} − x`;comp='вычитаемое';calc=[a,'−',b]}
+ if(ty==='x*a'||ty==='a*x'){a=l===3?R(11,40):R(2,9);x=R(12,l===1?99:999);b=x*a;op='·';left=ty==='x*a'?`x · ${a}`:`${a} · x`;comp='множитель';calc=[b,':',a]}
+ if(ty==='x:a'){a=R(2,9);b=R(12,l===1?99:999);x=a*b;op=':';left=`x : ${a}`;comp='делимое';calc=[b,'·',a]}
+ if(ty==='a:x'){x=R(2,9);b=R(12,l===1?99:999);a=x*b;op=':';left=`${F(a)} : x`;comp='делитель';calc=[a,':',b]}
+ const steps=[];let right=F(b);
+ if(l===3&&b>20){const b1=R(Math.floor(b/4),Math.floor(b*3/4));right=`${F(b1)} + ${F(b-b1)}`;steps.push(calcStep(`Сначала вычисли правую часть: ${right} = ?`,b1,'+',b-b1))}
+ const names=Object.keys(COMP);const others=shuffle(names.filter(n=>n!==comp)).slice(0,3);
+ steps.push({type:'choice',q:'Каким компонентом является x?',opts:shuffle([comp,...others]),ans:comp,hint:NAMEHINT[op],full:`${NAMEHINT[op]} Здесь x — ${comp}.`});
+ const rules=shuffle([COMP[comp],...shuffle(names.filter(n=>n!==comp)).slice(0,2).map(n=>COMP[n])]);
+ steps.push({type:'choice',q:`Как найти неизвестное ${comp}?`,opts:rules,ans:COMP[comp],hint:'Вспомни правило для этого компонента. Подумай: каким действием можно «вернуться назад»?',full:`Правило: ${COMP[comp].toLowerCase()}.`});
+ const o=opX(calc[0],calc[1],calc[2]);
+ steps.push({type:'num',q:`Вычисли x: ${F(calc[0])} ${calc[1]} ${F(calc[2])} = ?`,ans:x,hint:o.hint,full:`x = ${o.full}`,diag:v=>{const w=[calc[0]+calc[2],calc[0]-calc[2],calc[0]*calc[2]].filter(z=>z!==x);return w.includes(v)?`Похоже, выбрано не то действие. Правило: ${COMP[comp].toLowerCase()}.`:''}});
+ const lx=left.replace('x',F(x));
+ steps.push({type:'num',q:`Проверка. Подставь x = ${F(x)}: ${lx} = ?`,ans:b,hint:'Вычисли левую часть. Если получится то же, что справа, уравнение решено верно.',full:`${lx} = ${F(b)} — как справа, значит, x найден верно.`});
+ return{kind:'steps',short:`${left} = ${right}`,text:`Реши уравнение: <span class="big">${left} = ${right}</span>`,steps};
+}
+
+function genWord(l){
+ const [nm,g]=pick(NAMES);
+ const W1=()=>{const n=R(2,9),p=R(5,30)*10,m=R(2,6),q=R(10,60)*10;return{text:`${nm} ${vb(g,'купил','купила')} ${n} тетрад${pl(n,['ь','и','ей'])} по ${p} ₸ и ${m} ручк${pl(m,['у','и','ек'])} по ${q} ₸. Сколько тенге ${vb(g,'он','она')} заплатил${vb(g,'','а')} за всю покупку?`,steps:[...actSteps(1,'Узнаем, сколько стоят все тетради',n,'·',p,'₸',`Одна тетрадь стоит ${p} ₸, тетрадей ${n} — одинаковую цену берём ${n} раз, значит, умножаем.`),...actSteps(2,'Узнаем, сколько стоят все ручки',m,'·',q,'₸',`Одна ручка стоит ${q} ₸, ручек ${m} — умножаем.`),...actSteps(3,'Узнаем стоимость всей покупки',n*p,'+',m*q,'₸','Чтобы узнать, сколько стоит всё вместе, складываем стоимость тетрадей и ручек.')]}};
+ const W2=()=>{const a=R(20,90),k=R(2,4),b=R(5,a*k-5);return{text:`В первый день в саду собрали ${a} кг яблок, во второй — в ${k} раза больше, а в третий — на ${b} кг меньше, чем во второй. Сколько килограммов яблок собрали за три дня?`,steps:[...actSteps(1,'Узнаем, сколько собрали во второй день',a,'·',k,'кг',`«В ${k} раза больше» — значит, умножаем на ${k}.`),...actSteps(2,'Узнаем, сколько собрали в третий день',a*k,'−',b,'кг',`«На ${b} кг меньше» — значит, вычитаем ${b}.`),...actSteps(3,'Узнаем, сколько собрали за первые два дня',a,'+',a*k,'кг','Чтобы найти, сколько всего, складываем.'),...actSteps(4,'Узнаем, сколько собрали за три дня',a+a*k,'+',a*k-b,'кг','Прибавляем то, что собрали в третий день.')]}};
+ const W3=()=>{const c=R(5,50),k=R(12,60),A=c*k,n=R(2,k-2);return{text:`На складе было ${F(A)} кг муки. Её разложили в мешки по ${c} кг. Потом ${n} мешк${pl(n,['','а','ов'])} отправили в магазин. Сколько мешков осталось на складе?`,steps:[...actSteps(1,'Узнаем, сколько получилось мешков',A,':',c,'меш.',`Муку разложили поровну, по ${c} кг в мешок — значит, делим.`),...actSteps(2,'Узнаем, сколько мешков осталось',k,'−',n,'меш.','Мешки отправили — их стало меньше, значит, вычитаем.')]}};
+ const W4=()=>{const a=R(8,20),b=R(3,a-2),t=R(3,8);return{text:`Мастер делает ${a} деталей за час, а ученик — ${b} деталей за час. Сколько деталей они сделают вместе за ${t} ч?`,steps:[...actSteps(1,'Узнаем, сколько деталей они делают вместе за 1 час',a,'+',b,'дет.','Работают вместе — складываем, сколько каждый делает за час.'),...actSteps(2,`Узнаем, сколько деталей они сделают за ${t} ч`,a+b,'·',t,'дет.',`Каждый час — ${a+b} деталей, часов ${t}: умножаем.`)]}};
+ const W5=()=>{const n=R(3,9),p=R(8,40)*100,m=pick([2,3,4,5,6,7,8,9].filter(x=>x!==n));return{text:`За ${n} одинаковых книг заплатили ${F(n*p)} ₸. Сколько стоят ${m} так${m===1?'ая':'их'} книг${pl(m,['а','и',''])}?`,steps:[...actSteps(1,'Узнаем цену одной книги',n*p,':',n,'₸','Книги одинаковые: общую стоимость делим на количество книг.'),...actSteps(2,`Узнаем, сколько стоят ${m} книг${pl(m,['а','и',''])}`,p,'·',m,'₸','Цену одной книги умножаем на количество.')]}};
+ const t=pick(l===1?[W1,W3,W4]:l===2?[W1,W2,W3,W4]:[W2,W4,W5,W1])();
+ return{kind:'steps',short:strip(t.text).slice(0,70)+'…',text:t.text,steps:t.steps};
+}
+
+function genMove(l){
+ const kind=pick(l===1?['S','v','t']:l===2?['S','v','t','meet']:['meet','apart','chase','v','t']);
+ const who=pick([['Велосипедист',R(10,18)],['Автобус',R(40,70)],['Турист',R(3,6)],['Автомобиль',R(60,90)],['Поезд',R(50,90)]]);
+ const F3=['S = v · t','v = S : t','t = S : v'];
+ const fh='Расстояние = скорость · время. Скорость = расстояние : время. Время = расстояние : скорость.';
+ if(kind==='S'||kind==='v'||kind==='t'){const v=who[1],t=R(2,8),S=v*t;
+  const txt=kind==='S'?`${who[0]} двигался ${t} ч со скоростью ${v} км/ч. Какое расстояние он прошёл?`:kind==='v'?`${who[0]} прошёл ${S} км за ${t} ч. С какой скоростью он двигался?`:`${who[0]} прошёл ${S} км со скоростью ${v} км/ч. Сколько часов он был в пути?`;
+  const f=kind==='S'?F3[0]:kind==='v'?F3[1]:F3[2];
+  const c=kind==='S'?[v,'·',t,'км']:kind==='v'?[S,':',t,'км/ч']:[S,':',v,'ч'];
+  return{kind:'steps',short:txt.slice(0,60)+'…',text:txt,pic:moveSvg('one',kind==='v'?'v = ?':`v = ${v} км/ч`,'',kind==='S'?'S = ?':`S = ${S} км`),steps:[
+   {type:'choice',q:'Какую формулу используем?',opts:F3,ans:f,hint:fh,full:`Нужно найти ${kind==='S'?'расстояние':kind==='v'?'скорость':'время'}: ${f}.`},
+   calcStep(`Вычисли: ${c[0]} ${c[1]} ${c[2]} = ?`,c[0],c[1],c[2],c[3])]}
+ }
+ const v1=R(8,20)*5,v2=R(4,v1/5-1)*5,t=R(2,6);
+ if(kind==='meet'||kind==='apart'){const s=v1+v2,S=s*t;const meet=kind==='meet';
+  const txt=meet?`Из двух городов одновременно навстречу друг другу выехали два автомобиля. Скорость первого ${v1} км/ч, второго — ${v2} км/ч. Они встретились через ${t} ч. Какое расстояние между городами?`:`Из одного посёлка одновременно в противоположных направлениях выехали два мотоциклиста со скоростью ${v1} км/ч и ${v2} км/ч. Какое расстояние будет между ними через ${t} ч?`;
+  const nm=meet?'сближения':'удаления';
+  return{kind:'steps',short:(meet?'Встречное движение: ':'Противоположные направления: ')+`${v1} и ${v2} км/ч, ${t} ч`,text:txt,pic:moveSvg(meet?'meet':'apart',`${v1} км/ч`,`${v2} км/ч`,'S = ?'),steps:[
+   {type:'choice',q:`<b>1-е действие.</b> Узнаем скорость ${nm} — на сколько км за 1 час ${meet?'уменьшается':'увеличивается'} расстояние между ними.`,opts:shuffle([`${v1} + ${v2}`,`${v1} − ${v2}`,`${v1} · ${v2}`]),ans:`${v1} + ${v2}`,hint:`Когда едут ${meet?'навстречу':'в разные стороны'}, за каждый час расстояние ${meet?'сокращается':'растёт'} на путь обоих: скорости складываем.`,full:`Скорость ${nm}: ${v1} + ${v2}.`},
+   calcStep(`${v1} + ${v2} = ?`,v1,'+',v2,'км/ч'),
+   {type:'choice',q:'<b>2-е действие.</b> Как найти расстояние?',opts:shuffle([`${s} · ${t}`,`${s} : ${t}`,`${s} + ${t}`]),ans:`${s} · ${t}`,hint:fh,full:`S = v · t = ${s} · ${t}.`},
+   calcStep(`${s} · ${t} = ?`,s,'·',t,'км')]}
+ }
+ const d=(v1-v2)*t;
+ return{kind:'steps',short:`Движение вдогонку: ${d} км`,text:`Мотоциклист догоняет велосипедиста. Между ними ${d} км. Скорость мотоциклиста ${v1} км/ч, велосипедиста — ${v2} км/ч. Через сколько часов мотоциклист догонит велосипедиста?`,pic:moveSvg('chase',`${v1} км/ч`,`${v2} км/ч`,`${d} км`),steps:[
+  {type:'choice',q:'<b>1-е действие.</b> Узнаем скорость сближения.',opts:shuffle([`${v1} − ${v2}`,`${v1} + ${v2}`,`${v1} · ${v2}`]),ans:`${v1} − ${v2}`,hint:'Едут в одну сторону: за час догоняющий приближается на разницу скоростей.',full:`Скорость сближения: ${v1} − ${v2}.`},
+  calcStep(`${v1} − ${v2} = ?`,v1,'−',v2,'км/ч'),
+  {type:'choice',q:'<b>2-е действие.</b> Как найти время?',opts:shuffle([`${d} : ${v1-v2}`,`${d} · ${v1-v2}`,`${d} − ${v1-v2}`]),ans:`${d} : ${v1-v2}`,hint:fh,full:`t = S : v = ${d} : ${v1-v2}.`},
+  calcStep(`${d} : ${v1-v2} = ?`,d,':',v1-v2,'ч')]}
+}
+
+const UN=[['км','м',1000],['м','см',100],['дм','см',10],['м','дм',10],['т','кг',1000],['ц','кг',100],['кг','г',1000],['ч','мин',60],['мин','с',60],['сут','ч',24],['см','мм',10]];
+const UNT='Запомни: 1 км = 1000 м, 1 м = 10 дм = 100 см, 1 дм = 10 см, 1 см = 10 мм, 1 т = 1000 кг, 1 ц = 100 кг, 1 кг = 1000 г, 1 сут = 24 ч, 1 ч = 60 мин, 1 мин = 60 с.';
+function genUnit(l){
+ const [B,s,f]=pick(UN);const a=R(2,l===1?9:40),b=R(1,f-1);
+ const rel={type:'num',q:`Сколько ${s} в 1 ${B}?`,ans:f,unit:s,hint:UNT,full:`1 ${B} = ${f} ${s}.`};
+ if(l>=2&&Math.random()<.5){const N=a*f+b;
+  return{kind:'steps',short:`${F(N)} ${s} = ? ${B} ? ${s}`,text:`Вырази в более крупных единицах: <span class="big">${F(N)} ${s} = ? ${B} ? ${s}</span>`,steps:[rel,
+   {type:'num',q:`Сколько целых ${B} в ${F(N)} ${s}?`,ans:a,unit:B,hint:`Посчитай, сколько раз по ${f} ${s} помещается в ${F(N)} ${s}.`,full:`${a} · ${f} = ${F(a*f)}, а ${a+1} · ${f} = ${F((a+1)*f)} — уже больше. Значит, ${a} ${B}.`},
+   {type:'num',q:`Сколько ${s} останется?`,ans:b,unit:s,hint:`Из ${F(N)} вычти ${a} · ${f}.`,full:`${F(N)} − ${F(a*f)} = ${b}. Ответ: ${a} ${B} ${b} ${s}.`}]}
+ }
+ return{kind:'steps',short:`${a} ${B} ${b} ${s} = ? ${s}`,text:`Вырази в мелких единицах: <span class="big">${a} ${B} ${b} ${s} = ? ${s}</span>`,steps:[rel,
+  {type:'num',q:`Сколько ${s} в ${a} ${B}?`,ans:a*f,unit:s,hint:`В каждом ${B} по ${f} ${s}. Умножь ${a} на ${f}.`,full:`${a} · ${f} = ${F(a*f)} ${s}.`,diag:v=>v===a*(f===1000?100:f===100?10:f===60?100:f)&&v!==a*f?`Похоже, перепутано, сколько ${s} в 1 ${B}. ${UNT.split('. ')[0]}.`:''},
+  {type:'num',q:`Прибавь ${b} ${s}. Сколько всего ${s}?`,ans:a*f+b,unit:s,hint:`К ${F(a*f)} прибавь ${b}.`,full:`${F(a*f)} + ${b} = ${F(a*f+b)} ${s}.`,diag:v=>v===+(`${a}${b}`)?`Нельзя просто записать числа рядом! Сначала переведи ${a} ${B} в ${s}, потом прибавь ${b}.`:''}]}
+}
+
+function genFrac(l){
+ const kind=pick(l===1?['part','whole','cmp']:['part','whole','cmp','rest']);
+ const d=R(2,9),n=R(1,d-1);
+ if(kind==='part'||kind==='rest'){const one=R(2,l===1?12:90),N=one*d;
+  const steps=[{type:'choice',q:'Что делаем сначала?',opts:shuffle([`Делим ${N} на ${d} (знаменатель)`,`Умножаем ${N} на ${d}`,`Делим ${N} на ${n} (числитель)`]),ans:`Делим ${N} на ${d} (знаменатель)`,hint:'Знаменатель показывает, на сколько равных частей делим целое. Сначала находим одну долю.',full:`Сначала находим одну долю: делим на знаменатель, ${N} : ${d}.`},
+   calcStep(`Одна доля: ${N} : ${d} = ?`,N,':',d,kind==='rest'?'см':''),
+   {...calcStep(`Возьми ${n} так${n===1?'ую долю':'их доли'}: ${one} · ${n} = ?`,one,'·',n,kind==='rest'?'см':''),hint:'Числитель показывает, сколько долей взяли. Умножь одну долю на числитель.'}];
+  if(kind==='rest')steps.push(calcStep(`Сколько осталось: ${N} − ${one*n} = ?`,N,'−',one*n,'см'));
+  return{kind:'steps',short:kind==='rest'?`Лента ${N} см, отрезали ${n}/${d}`:`${n}/${d} от ${N}`,text:kind==='rest'?`Длина ленты ${N} см. Отрезали ${frac(n,d)} ленты. Сколько сантиметров ленты отрезали и сколько осталось?`:`Найди ${frac(n,d)} от числа <span class="big" style="display:inline">${N}</span>`,pic:fracSvg(n,d),steps};
+ }
+ if(kind==='whole'){const p=R(2,l===1?15:120),N=p*d;
+  return{kind:'steps',short:`1/${d} числа равна ${p}`,text:`${frac(1,d)} числа равна ${p}. Найди всё число.`,pic:fracSvg(1,d),steps:[
+   {type:'choice',q:'Каким действием найдём всё число?',opts:shuffle([`${p} · ${d}`,`${p} : ${d}`,`${p} + ${d}`]),ans:`${p} · ${d}`,hint:`Целое состоит из ${d} таких долей, а каждая доля равна ${p}.`,full:`Всё число — это ${d} долей по ${p}: ${p} · ${d}.`},
+   calcStep(`${p} · ${d} = ?`,p,'·',d)]}
+ }
+ const same=l===1||Math.random()<.5;let a,b,c,e;
+ if(same){a=R(1,d-1);b=R(1,d-1);if(a===b)b=a===1?2:a-1;if(b>=d)b=d-1;c=d;e=d}else{a=b=R(1,4);c=R(a+1,8);e=R(a+1,9);if(e===c)e=c+1}
+ const lhs=a/c,rhs=b/e;const sign=lhs>rhs?'>':lhs<rhs?'<':'=';
+ const pd=Math.max(c,e);
+ return{kind:'steps',short:`Сравни ${a}/${c} и ${b}/${e}`,text:`Сравни дроби: <span class="big" style="display:inline-flex;align-items:center;gap:10px">${frac(a,c)} ? ${frac(b,e)}</span>`,pic:`<div style="width:100%;max-width:520px">${fracSvg(a,c)}${fracSvg(b,e)}</div>`,steps:[
+  {type:'choice',q:'Поставь знак:',opts:['>','<','='],ans:sign,hint:same?'Знаменатели одинаковые — доли одного размера. Больше та дробь, у которой больше долей (числитель).':'Числители одинаковые. Чем на большее число частей делим, тем меньше каждая часть. Сравни знаменатели.',full:same?`Знаменатели равны, сравниваем числители: ${a} ${a>b?'>':'<'} ${b}, значит, ${a}/${c} ${sign} ${b}/${e}.`:`Числители равны. ${c} ${c>e?'>':'<'} ${e}, значит, доли первой дроби ${c>e?'меньше':'больше'}: ${a}/${c} ${sign} ${b}/${e}.`}]}
+}
+
+function genGeo(l){
+ const kind=pick(l===1?['rect','rect','sq']:l===2?['rect','back','sq']:['back','sqP','rect']);
+ const PH='Периметр — сумма длин всех сторон. У прямоугольника: P = (a + b) · 2.';
+ const SH='Площадь прямоугольника: S = a · b (длина умножить на ширину). Ответ — в квадратных единицах.';
+ const PF=['P = (a + b) · 2','P = a · b','P = a + b'];const SF=['S = a · b','S = (a + b) · 2','S = a + b'];
+ if(kind==='rect'||kind==='sq'){const a=R(4,l===1?12:40),b=kind==='sq'?a:R(2,a-1);
+  return{kind:'steps',short:kind==='sq'?`Квадрат со стороной ${a} см`:`Прямоугольник ${a} см и ${b} см`,text:kind==='sq'?`Сторона квадрата ${a} см. Найди его периметр и площадь.`:`Длина прямоугольника ${a} см, ширина ${b} см. Найди периметр и площадь.`,pic:rectSvg(a,b,`${a} см`,`${b} см`),steps:[
+   {type:'choice',q:'По какой формуле найдём периметр?',opts:shuffle(PF),ans:PF[0],hint:PH,full:PH},
+   calcStep(`(${a} + ${b}) · 2 = ?`,a+b,'·',2,'см'),
+   {type:'choice',q:'По какой формуле найдём площадь?',opts:shuffle(SF),ans:SF[0],hint:SH,full:SH},
+   calcStep(`${a} · ${b} = ?`,a,'·',b,'кв. см')].map((s,i)=>i===1?{...s,full:`(${a} + ${b}) · 2 = ${a+b} · 2 = ${(a+b)*2} см.`,diag:v=>v===a*b?'Это площадь! Периметр — это длина всех сторон вместе.':v===a+b?'Это только две стороны. У прямоугольника 4 стороны: умножь на 2.':''}:s)};
+ }
+ if(kind==='back'){const a=R(5,30),b=R(2,a-1),S=a*b;
+  return{kind:'steps',short:`S = ${S} кв. см, длина ${a} см`,text:`Площадь прямоугольника ${S} кв. см, длина ${a} см. Найди ширину и периметр.`,pic:rectSvg(a,b,`${a} см`,'? см'),steps:[
+   {type:'choice',q:'Как найти ширину?',opts:shuffle([`${S} : ${a}`,`${S} − ${a}`,`${S} · ${a}`]),ans:`${S} : ${a}`,hint:'S = a · b. Неизвестный множитель находим делением: площадь делим на длину.',full:`b = S : a = ${S} : ${a}.`},
+   calcStep(`${S} : ${a} = ?`,S,':',a,'см'),
+   {...calcStep(`Периметр: (${a} + ${b}) · 2 = ?`,a+b,'·',2,'см'),hint:PH}]}
+ }
+ const a=R(3,25),P=a*4;
+ return{kind:'steps',short:`Квадрат, P = ${P} см`,text:`Периметр квадрата ${P} см. Найди его площадь.`,pic:rectSvg(a,a,'? см','? см',true),steps:[
+  {type:'choice',q:'Как найти сторону квадрата?',opts:shuffle([`${P} : 4`,`${P} : 2`,`${P} − 4`]),ans:`${P} : 4`,hint:'У квадрата 4 равные стороны. Периметр — это 4 одинаковые стороны.',full:`Сторона = P : 4 = ${P} : 4.`},
+  calcStep(`${P} : 4 = ?`,P,':',4,'см'),
+  {...calcStep(`Площадь: ${a} · ${a} = ?`,a,'·',a,'кв. см'),hint:SH}]}
+}
+
+const TOPICS=[
+ {id:'num',name:'Многозначные числа',sub:'Классы и разряды, сравнение',gl:'1 000',gen:genNum},
+ {id:'add',name:'Сложение и вычитание',sub:'Столбиком, с переходом через разряд',gl:'+ −',gen:genAddSub},
+ {id:'mul',name:'Умножение столбиком',sub:'На однозначное и двузначное число',gl:'×',gen:genMul},
+ {id:'div',name:'Деление уголком',sub:'Каждый шаг проверяется',gl:'÷',gen:genDiv},
+ {id:'ord',name:'Порядок действий',sub:'Скобки, умножение, деление',gl:'( )',gen:genOrd},
+ {id:'eq',name:'Уравнения',sub:'Найди неизвестный компонент',gl:'x',gen:genEq},
+ {id:'word',name:'Текстовые задачи',sub:'Решаем по действиям',gl:'?',gen:genWord},
+ {id:'move',name:'Задачи на движение',sub:'Скорость, время, расстояние',gl:'v·t',gen:genMove},
+ {id:'unit',name:'Величины',sub:'Длина, масса, время',gl:'км',gen:genUnit},
+ {id:'frac',name:'Доли и дроби',sub:'Часть числа и число по части',gl:'¾',gen:genFrac},
+ {id:'geo',name:'Периметр и площадь',sub:'Прямоугольник и квадрат',gl:'S',gen:genGeo},
+ {id:'mix',name:'Повторение',sub:'Всё вперемешку',gl:'★',gen:null}
+];
+const TOP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const okOf=id=>(S.stats[id]&&S.stats[id].ok)||0;
+const levelOf=id=>{const o=okOf(id);return o>=15?3:o>=5?2:1};
+const starsOf=id=>{const o=okOf(id);return o>=30?3:o>=15?2:o>=5?1:0};
+
+/* ---------- column arithmetic ---------- */
+function buildCol(t){
+ const {a,b,op}=t;const C={cells:{},val:{},st:{},order:[],rows:[],msg:'',focus:null};
+ const dig=(x,c)=>{const s=String(x);return c<s.length?+s[s.length-1-c]:null};
+ const two=op==='·'&&b>=10;const res=op==='+'?a+b:op==='−'?a-b:a*b;
+ const n=Math.max(String(a).length,String(b).length,String(res).length);C.n=n;
+ const gi=c=>n-c;
+ const blank=()=>Array.from({length:n+1},()=>({t:''}));
+ const numRow=(x,sign,shift=0)=>{const r=blank();const s=String(x);for(let c=0;c<s.length;c++)r[gi(c+shift)]={t:s[s.length-1-c]};if(sign)r[0]={t:sign,cls:'sign'};return r};
+ const expD=(x,c)=>c<String(x).length?String(dig(x,c)):'';
+ const add=(k,o)=>{C.cells[k]=o;C.order.push(k)};
+ const addRow=(pre,A,B,Bshift,label)=>{
+  let cin=0;const carry=[];const r=blank();
+  for(let c=0;c<n;c++){const da=dig(A,c),db=c-Bshift>=0?dig(B,c-Bshift):null;const s=(da||0)+(db||0)+cin;const ci=cin;
+   const exp=expD(A+B*10**Bshift,c);
+   if(exp!==''||c<n){
+    const nums=[da,db].filter(x=>x!==null);
+    add(pre+c,{exp,row:pre,c,where:`${label||'Р'}${label?'р':''}азряд ${PL[c]}`,
+     hint:nums.length?`Сложи ${nums.join(' и ')}${ci?' и не забудь 1, которую запомнили':''}. Если получится 10 или больше, запиши единицы, а 1 запомни.`:(ci?'Цифры закончились, но осталась запомненная единица — запиши её.':'Здесь ничего нет — оставь клетку пустой.'),
+     full:nums.length?`${nums.join(' + ')}${ci?' + 1 (запомнили)':''} = ${s}. Пишем ${s%10}${s>=10?', 1 запоминаем':''}.`:(ci?'Записываем запомненную 1.':'Клетка остаётся пустой.'),
+     diag:v=>ci&&+v===(s-1)%10?'Похоже, забыта единица, которую запомнили из предыдущего разряда.':''});
+    r[gi(c)]={k:pre+c}}
+   carry[c]=ci;cin=s>=10?1:0}
+  return{r,carry}};
+ const mulRow=(pre,m,shift,label)=>{
+  let cin=0;const carry=[];const r=blank();const P=a*m;
+  for(let c=0;c<n;c++){
+   if(c<shift){r[gi(c)]={t:''};continue}
+   const j=c-shift;const d=dig(a,j);const s=(d||0)*m+cin;const ci=cin;const exp=expD(P,j);
+   add(pre+c,{exp,row:pre,c,where:`${label||'Р'}${label?'р':''}азряд ${PL[c]}`,
+    hint:d!==null?`Умножь ${d} на ${m}${ci?` и прибавь ${ci} — это число ты запомнил(а)`:''}.`:(ci?`Цифры числа закончились — запиши запомненное число ${ci}.`:'Здесь ничего нет — оставь клетку пустой.'),
+    full:d!==null?`${d} · ${m} = ${d*m}${ci?`, плюс ${ci} (запомнили) = ${s}`:''}. Пишем ${s%10}${s>=10?`, ${Math.floor(s/10)} запоминаем`:''}.`:(ci?`Записываем запомненное ${ci}.`:'Клетка остаётся пустой.'),
+    diag:v=>ci&&d!==null&&+v===(d*m)%10?'Похоже, не прибавлено число, которое запомнили.':''});
+   r[gi(c)]={k:pre+c};carry[c]=ci;cin=d!==null?Math.floor(s/10):0}
+  return{r,carry}};
+ const carryRow=(carry,target)=>{const r=blank().map(x=>({t:'',cls:'sm'}));for(let c=1;c<n;c++){const k='k'+c;C.cells[k]={exp:carry[c]?String(carry[c]):'',opt:true,c,where:`Запомненное число над разрядом ${PL[c]}`,hint:'Сверху пиши то, что запомнил(а) в соседнем разряде справа. Если ничего не запоминал(а) — оставь пустой.',full:carry[c]?`Из разряда ${PL[c-1]} перешло ${carry[c]}.`:`Из разряда ${PL[c-1]} ничего не переходило.`,to:target+c};r[gi(c)]={k,small:true}}return r};
+ if(op==='+'){const {r,carry}=addRow('r',a,b,0,'');C.rows.push({cells:carryRow(carry,'r'),cls:'carry'},{cells:numRow(a)},{cells:numRow(b,'+')},{bar:1},{cells:r});C.order=C.order.filter(k=>!k.startsWith('k')).concat(Object.keys(C.cells).filter(k=>k.startsWith('k')))}
+ if(op==='−'){
+  let bin=0;const r=blank();
+  for(let c=0;c<n;c++){const da=dig(a,c)??0,db=dig(b,c)??0;const has=dig(a,c)!==null;const bi=bin;let x=da-bi,bor=false;if(x<db){x+=10;bor=true}const rr=x-db;const exp=expD(res,c);
+   let full;if(!has)full='Клетка остаётся пустой.';else if(bi&&da===0)full=`Здесь стоял 0, а у него уже заняли 1. Он сам занимает у соседа слева: получается 10 − 1 = 9. 9 − ${db} = ${rr}.`;else{const pre=bi?`${da} − 1 = ${da-1} (у этого разряда заняли единицу). `:'';full=bor?`${pre}${da-bi} меньше ${db}, занимаем 1 у соседнего разряда слева: ${da-bi+10} − ${db} = ${rr}.`:`${pre}${da-bi} − ${db} = ${rr}.`}
+   if(exp===''&&rr===0&&has)full=`Получается 0, но в начале числа 0 не пишут — оставь клетку пустой.`;
+   C.cells['r'+c]={exp,row:'r',c,where:`Разряд ${PL[c]}`,hint:has?`Из ${da}${bi?' (у него заняли 1!)':''} вычти ${db}. Если не хватает — займи 1 у соседнего разряда слева, тогда станет на 10 больше.`:'Здесь ничего нет.',full,diag:v=>bor&&+v===Math.abs((da-bi)-db)&&+v!==rr?'Нельзя вычитать верхнюю цифру из нижней! Если сверху меньше — занимаем 1 у соседнего разряда.':bi&&+v===(rr+1)%10?'Не забудь: у этого разряда заняли единицу, его цифра стала на 1 меньше (над ней можно ставить точку).':''};
+   C.order.push('r'+c);r[gi(c)]={k:'r'+c};bin=bor?1:0}
+  C.rows.push({cells:numRow(a)},{cells:numRow(b,'−')},{bar:1},{cells:r})}
+ if(op==='·'&&!two){const {r,carry}=mulRow('r',b,0,'');C.rows.push({cells:carryRow(carry,'r'),cls:'carry'},{cells:numRow(a)},{cells:numRow(b,'×')},{bar:1},{cells:r});C.order=C.order.filter(k=>!k.startsWith('k')).concat(Object.keys(C.cells).filter(k=>k.startsWith('k')))}
+ if(two){const u=b%10,tn=Math.floor(b/10);
+  const p1=mulRow('p',u,0,`Первое неполное произведение (${F(a)} · ${u}), `);
+  const p2=mulRow('q',tn,1,`Второе неполное произведение (${F(a)} · ${tn} десятков, со сдвигом на 1 клетку влево), `);
+  const s=addRow('r',a*u,a*tn,1,'Сумма неполных произведений, ');
+  p2.r[0]={t:'+',cls:'sign'};
+  C.rows.push({cells:numRow(a)},{cells:numRow(b,'×')},{bar:1},{label:`${F(a)} · ${u}`},{cells:p1.r},{label:`${F(a)} · ${tn} (пишем под десятками)`},{cells:p2.r},{bar:1},{cells:s.r});
+  t.note=`Умножаем по частям: сначала на ${u} единиц, потом на ${tn} десятков (запись со сдвигом), потом складываем.`}
+ C.focus=C.order[0];t.col=C;
+}
+function rCol(){const C=T.col;
+ return `${T.note?`<p style="font-weight:700;margin:0 0 6px">${T.note}</p>`:''}<div class="colw"><div class="col" style="--n:${C.n+1}">${C.rows.map(r=>r.bar?'<div class="bar"></div>':r.label?`<div class="clabel">${r.label}</div>`:`<div class="crow">${r.cells.map(x=>x.k?`<span class="cell in ${C.st[x.k]||''} ${C.focus===x.k&&!T.done?'on':''} ${x.small?'sm':''}" data-k="${x.k}" role="button" tabindex="0">${C.val[x.k]||''}</span>`:`<span class="cell ${x.cls||''}">${x.t}</span>`).join('')}</div>`).join('')}</div></div>${C.msg?`<div class="pen ${C.msgOk?'fixed':''}">${C.msg}</div>`:''}<p class="sync" style="margin-top:6px">Нажми на клетку и вводи цифры. Маленькие клетки сверху — для чисел, которые «запоминаешь» (их можно не заполнять).</p>`}
+function checkCol(){
+ const C=T.col;let miss=null;const wr=[];
+ for(const k of C.order){const cl=C.cells[k];const v=C.val[k]||'';
+  if(cl.opt&&v===''){C.st[k]='';continue}
+  if(cl.opt&&v==='0'&&cl.exp===''){C.st[k]='ok';continue}
+  if(v===cl.exp){C.st[k]=v===''?'':'ok';continue}
+  if(v===''){C.st[k]='miss';miss=miss||k;continue}
+  C.st[k]='bad';wr.push(k)}
+ if(wr.length){const k=wr[0];const cl=C.cells[k];cl.tries=(cl.tries||0)+1;T.wrong++;
+  const v=C.val[k];let d=cl.exp===''?'Здесь цифры быть не должно: число уже закончилось (в начале числа 0 не пишут).':cl.diag(v);
+  C.msg=`<b>${cl.where}</b>${d?d+' ':''}${cl.tries>=2||cl.exp===''?cl.full:cl.hint}${wr.length>1?` <br>Ещё неверных клеток: ${wr.length-1}.`:''}`;C.msgOk=false;
+  if(cl.tries===1)T.errs.push({q:cl.where.replace(/, $/,''),how:cl.full});C.focus=k}
+ else if(miss){C.msg='Заполни все клетки ответа — пустые подсвечены жёлтым.';C.msgOk=false;C.focus=miss}
+ else{C.msg=T.wrong?'<b>Исправлено!</b>Теперь всё верно.':'';C.msgOk=true;finish()}
+ renderTask();
+}
+function colKey(key){const C=T.col;const k=C.focus;if(!k||T.done)return;
+ if(key==='⌫'){if(C.val[k]){C.val[k]='';C.st[k]=''}else{const cl=C.cells[k];const pk=(cl.row||'k')+(cl.c-1);if(C.cells[pk]){C.focus=pk;C.val[pk]='';C.st[pk]=''}}}
+ else if(key==='C'){C.val[k]='';C.st[k]=''}
+ else{C.val[k]=key;C.st[k]='';const cl=C.cells[k];if(cl.opt)C.focus=cl.to;else{const nk=cl.row+(cl.c+1);if(C.cells[nk])C.focus=nk}}
+ renderTask()}
+
+/* ---------- task flow ---------- */
+let T=null,lastTopic='mix';
+function startTask(id,fix){
+ lastTopic=id;let tid=id;if(id==='mix')tid=pick(TOPICS.filter(t=>t.gen).map(t=>t.id));
+ const lvl=levelOf(tid);const t=TOP[tid].gen(lvl);
+ Object.assign(t,{topic:tid,lvl,from:id,fix:fix||null,errs:[],wrong:0,hints:0,done:false,cur:0,hintMsg:''});
+ if(t.kind==='steps')t.steps.forEach(s=>Object.assign(s,{val:'',tries:0,ok:false,msg:'',sel:[],badOpts:[]}));
+ if(t.kind==='col')buildCol(t);
+ T=t;show('task');renderTask();window.scrollTo({top:0});
+}
+function rSteps(){
+ return (T.vis?T.vis(T):'')+T.steps.slice(0,T.cur+1).map((s,i)=>{
+  const act=i===T.cur&&!T.done;let ctl='';
+  if(s.type==='num')ctl=`<span class="field ${act?'on':''} ${s.ok?'ok':''} ${s.bad&&act?'bad':''}">${s.val?F(s.val):'&nbsp;'}</span>${s.unit?`<span class="unit">${s.unit}</span>`:''}`;
+  if(s.type==='choice')ctl=`<div class="opts">${s.opts.map((o,j)=>`<button class="opt ${s.ok&&o===s.ans?'ok':''} ${s.badOpts.includes(o)?'bad':''}" data-o="${j}" ${act&&!s.badOpts.includes(o)?'':'disabled'}>${o}</button>`).join('')}</div>`;
+  if(s.type==='order')ctl=`<div><div class="expr">${s.tokens.map((x,j)=>s.opsIdx.includes(j)?`<button class="op ${s.sel.includes(j)?'sel':''}" data-op="${j}" ${act?'':'disabled'}><i>${s.sel.indexOf(j)+1}</i>${x}</button>`:`<span class="tk">${typeof x==='number'?F(x):x}</span>`).join('')}</div>${act?'<button class="ghost" data-reset style="margin-top:10px">Сбросить номера</button>':''}</div>`;
+  return `<div class="step ${act?'cur':''} ${s.ok?'done':''}"><div class="sq">${s.q}</div><div class="sc">${ctl}</div>${s.msg?`<div class="pen ${s.ok?'fixed':''}">${s.ok?'<b>Исправлено!</b>':''}${s.msg}</div>`:''}</div>`}).join('');
+}
+function renderTask(){
+ if(!T)return;const tp=TOP[T.topic];
+ let h=`<div class="thead"><button class="back" data-go="home">← Темы</button><h3>${T.from==='mix'?'Повторение · ':''}${tp.name}</h3><span class="lvl">уровень ${T.lvl}${T.fix?' · работа над ошибками':''}</span>${T.done?'':`<button class="hintb" id="hintBtn"><svg><use href="#bulb"/></svg>Подсказка · ${S.settings.hint}</button>`}</div>`;
+ h+=`<div class="prompt">${T.text}</div>`;
+ if(T.pic)h+=`<div class="pic">${T.pic}</div>`;
+ if(T.hintMsg&&!T.done)h+=`<div class="note"><b>Подсказка:</b> ${T.hintMsg}</div>`;
+ h+=T.kind==='col'?rCol():rSteps();
+ if(T.done)h+=rResult();
+ $('#sheet').innerHTML=h;
+ renderPad();
+ const focusEl=T.done?$('.res'):(T.kind==='steps'?$('.step.cur'):$('.pen')||$('.cell.on'));
+ if(focusEl&&T.kind==='steps'||T.done||(T.kind==='col'&&T.col.msg)){const r=focusEl&&focusEl.getBoundingClientRect();const padH=innerWidth<=900?$('#pad').offsetHeight:0;if(r&&(r.bottom>innerHeight-padH-10||r.top<70))focusEl.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+}
+function curStep(){return T&&T.kind==='steps'&&!T.done?T.steps[T.cur]:null}
+function renderPad(){
+ const a=$('#act');const s=curStep();
+ a.classList.toggle('go',!!(T&&T.done));
+ if(!T||T.done){a.textContent='Следующее →';a.disabled=false}
+ else if(s&&s.type==='choice'){a.textContent='Выбери ответ';a.disabled=true}
+ else{a.textContent='Проверить';a.disabled=false}
+ $('#keys').querySelectorAll('button').forEach(b=>b.disabled=!T||T.done||(s&&s.type!=='num'));
+}
+function key(k){
+ if(!T||T.done)return;
+ if(T.kind==='col')return colKey(k);
+ const s=curStep();if(!s||s.type!=='num')return;
+ if(s.bad){s.val='';s.bad=false}
+ if(k==='⌫')s.val=s.val.slice(0,-1);else if(k==='C')s.val='';else if(s.val.length<9)s.val=(s.val==='0'?'':s.val)+k;
+ renderTask();
+}
+function checkStep(pickV){
+ const s=curStep();if(!s)return;let ok,v;
+ if(s.type==='num'){if(s.val===''){toast('Сначала введи ответ на клавиатуре');return}v=+s.val;ok=v===s.ans}
+ if(s.type==='choice'){v=pickV;ok=v===s.ans}
+ if(s.type==='order'){if(s.sel.length<s.ans.length){toast('Пронумеруй все действия');return}ok=s.sel.join()===s.ans.join()}
+ if(ok){s.ok=true;s.bad=false;if(s.type==='num')s.val=String(s.ans);T.cur++;T.hintMsg='';if(T.cur>=T.steps.length)finish()}
+ else{s.tries++;T.wrong++;if(s.type==='num')s.bad=true;if(s.type==='choice')s.badOpts.push(v);if(s.type==='order')s.sel=[];
+  const d=s.diag&&s.type==='num'?s.diag(v):'';s.msg=(d?d+' ':'')+(s.tries>=2?s.full:s.hint);
+  if(s.tries===1)T.errs.push({q:strip(s.q),how:s.full});
+  if(s.type==='choice'&&s.badOpts.length>=s.opts.length-1){s.msg=s.full}}
+ renderTask();
+}
+function finish(){
+ T.done=true;const clean=T.wrong===0;const msgs=[];
+ const st=S.stats[T.topic]||(S.stats[T.topic]={ok:0,bad:0,tries:0});st.tries++;clean?st.ok++:st.bad++;
+ const gain=clean?4+T.lvl:1;addCoins(gain,clean?`Без ошибок: ${TOP[T.topic].name}`:`С исправлениями: ${TOP[T.topic].name}`);let total=gain;
+ if(clean){S.streak++;if(S.streak>S.best)S.best=S.streak;if(S.streak%5===0){addCoins(5,`Серия ${S.streak} подряд`);total+=5;msgs.push(`Серия ${S.streak} подряд без ошибок: +5`)}}else S.streak=0;
+ const td=today();if(S.daily.d!==td)S.daily={d:td,n:0,bonus:false};S.daily.n++;if(!S.days.includes(td)){S.days.push(td);if(S.days.length>400)S.days.shift()}
+ if(S.daily.n>=10&&!S.daily.bonus){S.daily.bonus=true;S.goals++;addCoins(10,'Цель дня выполнена');total+=10;msgs.push('Цель дня выполнена: +10')}
+ if(T.fix){if(clean){S.errors=S.errors.filter(e=>e.id!==T.fix);S.fixed++;addCoins(3,'Работа над ошибками');total+=3;msgs.push('Ошибка исправлена и убрана из тетради: +3')}else msgs.push('Есть ошибки — запись остаётся в тетради, попробуй ещё раз.')}
+ let rec=null;
+ if(!clean&&!T.fix){rec={id:Date.now(),topic:T.topic,title:T.short,notes:T.errs.slice(0,4),t:nowTxt()};S.errors.unshift(rec);if(S.errors.length>80)S.errors.length=80}
+ T.result={clean,total,msgs,rec};
+ checkBadges();save();renderCoins();flyCoin();
+}
+function rResult(){
+ const r=T.result;const praise=pick(['Отлично!','Молодец!','Верно!','Превосходно!','Так держать!']);
+ const ans=T.kind==='col'?'':'';
+ return `<div class="res ${r.clean?'':'err'}"><h2>${r.clean?praise:'Готово, ошибки исправлены'}<span class="gain"><svg><use href="#coin"/></svg>+${r.total}</span></h2>
+ ${r.msgs.map(m=>`<p style="font-weight:800;margin:6px 0">${m}</p>`).join('')}
+ ${r.clean?'':`<h3 style="margin-top:12px">Работа над ошибками</h3><p style="margin:4px 0;font-weight:700">Вот где были ошибки и как правильно:</p><ol>${T.errs.map(e=>`<li><b>${e.q}</b><span>${e.how}</span></li>`).join('')}</ol><p style="font-weight:700;margin:0">Реши похожее задание без ошибок, чтобы закрепить. За это +3 монеты.</p>`}
+ <div class="btns">${r.rec?`<button class="btn red" data-fix="${r.rec.id}">Решить похожее</button>`:''}${T.fix&&!r.clean?`<button class="btn red" data-fix="${T.fix}">Ещё раз похожее</button>`:''}<button class="btn green" data-next>Следующее задание</button><button class="btn alt" data-go="home">К темам</button></div></div>`}
+function buyHint(){
+ if(!T||T.done)return;const cost=S.settings.hint;let txt;
+ if(T.kind==='steps')txt=T.steps[T.cur].hint;else{const C=T.col;const k=C.order.find(k=>!C.cells[k].opt&&(C.val[k]||'')!==C.cells[k].exp);txt=k?`${C.cells[k].where}${C.cells[k].hint}`:'Всё заполнено — нажми «Проверить».';if(k)C.focus=k}
+ if(T.hintMsg===txt){toast('Эта подсказка уже открыта');return}
+ if(S.coins<cost){toast(`Подсказка стоит ${coinW(cost)}. Попробуй решить сам(а): после ошибки объяснение появится бесплатно.`);return}
+ addCoins(-cost,'Подсказка');T.hints++;S.hintsUsed++;T.hintMsg=txt;save();renderTask();
+}
+function flyCoin(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const from=$('#act').getBoundingClientRect(),to=$('#coinPill').getBoundingClientRect();
+ for(let i=0;i<3;i++){const el=document.createElement('div');el.className='fly';el.innerHTML='<svg width="40" height="40"><use href="#coin"/></svg>';el.style.left=(from.left+from.width/2-20)+'px';el.style.top=(from.top)+'px';document.body.appendChild(el);
+  setTimeout(()=>{el.style.transform=`translate(${to.left-from.left-from.width/2+30}px,${to.top-from.top}px) scale(.6)`;el.style.opacity='.3'},40+i*120);setTimeout(()=>el.remove(),1100+i*120)}
+}
+
+/* ---------- badges ---------- */
+const BADGES=[
+ {id:'first',name:'Первый шаг',d:'Реши первое задание',g:'1',c:'#2448c8',t:()=>Object.values(S.stats).some(x=>x.tries)},
+ {id:'s5',name:'Пять подряд',d:'5 заданий подряд без ошибок',g:'5',c:'#12825a',t:()=>S.best>=5},
+ {id:'s10',name:'Десять подряд',d:'10 заданий подряд без ошибок',g:'10',c:'#12825a',t:()=>S.best>=10},
+ {id:'s25',name:'Непобедимая серия',d:'25 заданий подряд без ошибок',g:'25',c:'#0b6b48',t:()=>S.best>=25},
+ {id:'fix1',name:'Работа над ошибками',d:'Исправь первую ошибку из тетради',g:'✓',c:'#d4261d',t:()=>S.fixed>=1},
+ {id:'fix10',name:'Красная ручка',d:'Исправь 10 ошибок',g:'10',c:'#d4261d',t:()=>S.fixed>=10},
+ {id:'all',name:'Исследователь',d:'Попробуй все темы',g:'11',c:'#7a3fd1',t:()=>TOPICS.filter(t=>t.gen).every(t=>S.stats[t.id]&&S.stats[t.id].tries)},
+ {id:'c100',name:'Копилка',d:'Заработай 100 монет',g:'100',c:'#c98600',t:()=>S.earned>=100},
+ {id:'c500',name:'Сокровищница',d:'Заработай 500 монет',g:'500',c:'#c98600',t:()=>S.earned>=500},
+ {id:'goal',name:'Цель дня',d:'Реши 10 заданий за день',g:'10',c:'#2448c8',t:()=>S.goals>=1},
+ {id:'d5',name:'Пять дней',d:'Занимайся в 5 разных дней',g:'5',c:'#2448c8',t:()=>S.days.length>=5},
+ {id:'star',name:'Мастер темы',d:'Получи 3 звезды в любой теме',g:'★',c:'#c98600',t:()=>TOPICS.some(t=>t.gen&&starsOf(t.id)===3)}
+];
+function checkBadges(){for(const b of BADGES){if(!S.badges.includes(b.id)&&b.t()){S.badges.push(b.id);setTimeout(()=>toast(`Новая награда: «${b.name}»!`),900)}}}
+const medal=b=>`<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M30 4h12l8 26H38zM60 4H48l-8 26h12z" fill="${b.c}" opacity=".55"/><circle cx="45" cy="54" r="31" fill="#000" opacity=".08"/><circle cx="45" cy="51" r="31" fill="${b.c}"/><circle cx="45" cy="51" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/><path d="M24 38a24 24 0 0 1 16-12" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/><text x="45" y="${b.g.length>2?59:61}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${b.g.length>2?21:27}" fill="#fff">${b.g}</text></svg>`;
+
+/* ---------- views ---------- */
+let cur='home';
+function show(v){cur=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='task'&&b.dataset.go==='home')));
+ if(v==='home')renderHome();if(v==='errors')renderErrors();if(v==='shop')renderShop();if(v==='awards')renderAwards();if(v==='parent')renderParent();if(v!=='parent')parentOK=false;}
+const starSvg=n=>[1,2,3].map(i=>`<svg style="color:${i<=n?'#f2b01e':'var(--line)'}"><use href="#star"/></svg>`).join('');
+function renderHome(){
+ $('#hi').textContent=S.name?`Привет, ${S.name}!`:'Привет!';
+ const td=today();const n=S.daily.d===td?S.daily.n:0;$('#goalTxt').textContent=`${Math.min(n,10)} из 10`;$('#goalBar').style.width=Math.min(100,n*10)+'%';
+ $('#goalNote').textContent=n>=10?'Цель дня выполнена! Можно решать дальше.':'За 10 заданий в день получишь +10 монет';
+ $('#topics').innerHTML=TOPICS.map(t=>{const st=S.stats[t.id];return `<button class="tcard" data-topic="${t.id}"><span class="gl">${t.gl}</span><b>${t.name}</b><small>${t.sub}</small><span class="stars">${t.gen?starSvg(starsOf(t.id))+`&nbsp;${st?`решено ${st.ok+st.bad}`:'ещё не начато'}`:'случайные задания из всех тем'}</span></button>`}).join('');
+}
+function renderErrors(){
+ $('#errList').innerHTML=S.errors.length?S.errors.map(e=>`<div class="erri"><div><b>${esc(TOP[e.topic]?TOP[e.topic].name:'')}: ${esc(e.title)}</b><br><small>${esc(e.t)}</small>${(e.notes||[]).slice(0,2).map(n=>`<p>${esc(strip(n.q))}: ${esc(strip(n.how))}</p>`).join('')}</div><button class="btn red" data-fix="${e.id}">Решить похожее</button></div>`).join(''):'<div class="empty">Тетрадь ошибок пуста. Так держать!</div>';
+}
+let amt=10;
+const rate=()=>S.settings.rate;
+const tg=c=>`${F(Math.round(c*rate()*100)/100)} ₸`;
+function renderShop(){
+ $('#bal').textContent=S.coins;$('#balT').textContent=`≈ ${tg(S.coins)} по курсу`;$('#hintCost').textContent=S.settings.hint;
+ $('#rateTxt').textContent=`1 монета = ${rate()} ₸`;
+ if(amt>S.coins)amt=Math.max(0,Math.floor(S.coins/10)*10);if(amt<=0)amt=Math.min(10,S.coins);
+ $('#amtV').textContent=amt;$('#amtT').textContent=tg(amt);$('#reqBtn').disabled=amt<=0||amt>S.coins;
+ $('#reqList').innerHTML=S.requests.slice(0,12).map(r=>`<div class="req"><span><b>${r.c} ${pl(r.c,COINF)}</b> → ${tg2(r)} <small class="sync">${esc(r.t)}</small></span><span class="tag ${r.s==='wait'?'wait':r.s==='ok'?'ok':'no'}">${r.s==='wait'?'ждёт родителей':r.s==='ok'?'выдано':'отклонено'}</span></div>`).join('');
+}
+const tg2=r=>`${F(r.m)} ₸`;
+function renderAwards(){
+ $('#awSum').textContent=`Получено ${S.badges.length} из ${BADGES.length}. Лучшая серия без ошибок: ${S.best}.`;
+ $('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'':'off'}">${medal(b)}<b>${b.name}</b><small>${b.d}</small></div>`).join('');
+ $('#starTable').innerHTML=`<tr><th>Тема</th><th>Звёзды</th><th class="n">Без ошибок</th><th class="n">До следующей</th></tr>`+TOPICS.filter(t=>t.gen).map(t=>{const o=okOf(t.id);const nx=o<5?5:o<15?15:o<30?30:null;return `<tr><td>${t.name}</td><td><span class="stars">${starSvg(starsOf(t.id))}</span></td><td class="n">${o}</td><td class="n">${nx?nx-o:'все звёзды'}</td></tr>`}).join('');
+}
+/* parent */
+let parentOK=false,pinBuf='',resetArm=false;
+function renderParent(){
+ const el=$('#parent');
+ if(!parentOK){el.innerHTML=`<div class="panel" style="max-width:420px;margin:0 auto;text-align:center"><h2>Раздел для родителей</h2><p style="font-weight:700;margin:6px 0">Введите ПИН-код. По умолчанию 1234 — смените его в настройках ниже.</p><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><div class="keys pinpad">${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button data-pin="${k}">${k}</button>`).join('')}</div></div>`;return}
+ const pend=S.requests.filter(r=>r.s==='wait');
+ const rows=TOPICS.filter(t=>t.gen).map(t=>{const s=S.stats[t.id]||{ok:0,bad:0,tries:0};const tot=s.ok+s.bad;const p=tot?Math.round(s.ok/tot*100):0;return `<tr><td>${t.name}</td><td class="n">${tot}</td><td class="n">${s.bad}</td><td><div class="acc"><i style="width:${p}%"></i></div></td><td class="n">${tot?p+'%':'—'}</td></tr>`}).join('');
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px"><h1>Для родителей</h1><button class="btn alt" id="lock">Выйти</button></div>
+ <div class="pgrid">
+  <div class="panel"><h2>Баланс</h2><div class="balance" style="margin-top:10px"><svg><use href="#coin"/></svg><div><div class="n">${S.coins}</div><div class="sync">≈ ${tg(S.coins)} · всего заработано ${S.earned}</div></div></div>
+   <label for="rateIn">Курс: сколько тенге за 1 монету</label><div class="irow"><input type="number" id="rateIn" min="0" step="1" value="${rate()}"><button class="btn" id="rateSave">Сохранить</button></div>
+   <label for="adjIn">Начислить или списать монеты</label><div class="irow"><input type="number" id="adjIn" placeholder="например 20 или -20"><input type="text" id="adjWhy" placeholder="За что" maxlength="40"><button class="btn" id="adjOk">Применить</button></div></div>
+  <div class="panel"><h2>Запросы на обмен</h2>${pend.length?pend.map(r=>`<div class="req"><span><b>${r.c} ${pl(r.c,COINF)}</b> → <b>${tg2(r)}</b><br><small class="sync">${esc(r.t)}</small></span><span class="btns" style="margin:0"><button class="btn green" data-appr="${r.id}">Выдано</button><button class="btn alt" data-decl="${r.id}">Отклонить</button></span></div>`).join(''):'<p class="sync">Новых запросов нет.</p>'}
+   <h3 style="margin-top:14px">История обменов</h3>${S.requests.filter(r=>r.s!=='wait').slice(0,8).map(r=>`<div class="req"><span>${r.c} ${pl(r.c,COINF)} → ${tg2(r)} <small class="sync">${esc(r.t)}</small></span><span class="tag ${r.s==='ok'?'ok':'no'}">${r.s==='ok'?'выдано':'отклонено'}</span></div>`).join('')||'<p class="sync">Пока пусто.</p>'}</div>
+ </div>
+ <div class="panel"><h2>Успехи по темам</h2><div style="overflow-x:auto"><table class="st"><tr><th>Тема</th><th class="n">Решено</th><th class="n">С ошибками</th><th>Точность</th><th class="n"></th></tr>${rows}</table></div>
+  <p class="sync">Лучшая серия: ${S.best} · исправлено ошибок: ${S.fixed} · подсказок куплено: ${S.hintsUsed} · дней занятий: ${S.days.length}</p></div>
+ <div class="pgrid">
+  <div class="panel"><h2>Последние ошибки</h2>${S.errors.slice(0,8).map(e=>`<div class="req"><span><b>${esc(TOP[e.topic]?TOP[e.topic].name:'')}</b>: ${esc(e.title)}<br><small class="sync">${(e.notes||[]).map(n=>esc(strip(n.q))).join('; ')}</small></span><small class="sync">${esc(e.t)}</small></div>`).join('')||'<p class="sync">Ошибок нет.</p>'}</div>
+  <div class="panel"><h2>Движение монет</h2><div class="log">${S.log.slice(0,60).map(l=>`<div><span>${esc(l.w)} <small class="sync">${esc(l.t)}</small></span><span class="${l.d>=0?'plus':'minus'}">${l.d>=0?'+':''}${l.d}</span></div>`).join('')||'<p class="sync">Пока пусто.</p>'}</div></div>
+ </div>
+ <div class="panel"><h2>Настройки</h2><div class="pgrid">
+  <div><label for="nmIn">Имя ребёнка</label><div class="irow"><input type="text" id="nmIn" maxlength="20" value="${esc(S.name)}"><button class="btn" id="nmSave">Сохранить</button></div>
+   <label for="pinIn">Новый ПИН (4 цифры)</label><div class="irow"><input type="password" id="pinIn" inputmode="numeric" maxlength="4"><button class="btn" id="pinSave">Сменить</button></div>
+   <label for="hintIn">Цена подсказки (монет)</label><div class="irow"><input type="number" id="hintIn" min="0" value="${S.settings.hint}"><button class="btn" id="hintSave">Сохранить</button></div></div>
+  <div><p class="sync" style="margin-top:12px">${syncState==='cloud'?'Прогресс сохраняется в вашем аккаунте Claude и виден на всех устройствах, где вы вошли.':'Прогресс сохраняется в этом браузере на этом устройстве. Чтобы перенести его на другое устройство, скопируйте резервную копию и вставьте её там.'}</p>
+   <label for="bk">Резервная копия</label><textarea id="bk" spellcheck="false"></textarea><div class="btns"><button class="btn alt" id="bkMake">Показать копию</button><button class="btn alt" id="bkCopy">Копировать</button><button class="btn alt" id="bkLoad">Загрузить из поля</button></div>
+   <div class="btns"><button class="btn red" id="resetBtn">${resetArm?'Точно? Нажмите ещё раз':'Сбросить весь прогресс'}</button></div></div>
+ </div></div>`;
+}
+
+/* ---------- events ---------- */
+$('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','0','C','⌫'].map(k=>`<button data-key="${k}" class="${k==='C'||k==='⌫'?'fn':''}" aria-label="${k==='C'?'Очистить':k==='⌫'?'Стереть':k}">${k}</button>`).join('');
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-k]');if(!t)return;const d=t.dataset;
+ if(d.go){show(d.go);window.scrollTo({top:0});return}
+ if(d.topic){startTask(d.topic);return}
+ if(d.key){key(d.key);return}
+ if(d.k!==undefined&&T&&T.col&&!T.done){T.col.focus=d.k;renderTask();return}
+ if(d.o!==undefined){const s=curStep();if(s)checkStep(s.opts[+d.o]);return}
+ if(d.op!==undefined){const s=curStep();if(!s)return;const i=+d.op;if(s.sel.includes(i))s.sel=s.sel.slice(0,s.sel.indexOf(i));else s.sel.push(i);renderTask();if(s.sel.length===s.ans.length)renderPad();return}
+ if(d.reset!==undefined){const s=curStep();if(s){s.sel=[];renderTask()}return}
+ if(d.fix){const id=+d.fix;const r=S.errors.find(x=>x.id===id);if(r)startTask(r.topic,id);else startTask(T?T.topic:'mix');return}
+ if(d.next!==undefined){startTask(lastTopic);return}
+ if(d.amt){if(d.amt==='all')amt=S.coins;else amt=Math.max(0,Math.min(S.coins,amt+ +d.amt));renderShop();return}
+ if(d.pin){if(d.pin==='C')pinBuf='';else if(d.pin==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.pin;
+  if(pinBuf.length===4){if(pinBuf===S.settings.pin){parentOK=true;pinBuf=''}else{toast('Неверный ПИН');pinBuf=''}}renderParent();return}
+ if(d.appr){const r=S.requests.find(x=>x.id===+d.appr);if(r){r.s='ok';S.log.unshift({t:nowTxt(),d:0,w:`Обмен выдан: ${r.c} монет = ${F(r.m)} ₸`});save();renderParent()}return}
+ if(d.decl){const r=S.requests.find(x=>x.id===+d.decl);if(r){r.s='no';addCoins(r.c,'Возврат: обмен отклонён');save();renderParent()}return}
+ const id=t.id;
+ if(id==='act'){if(!T)return;if(T.done)startTask(lastTopic);else if(T.kind==='col')checkCol();else checkStep();return}
+ if(id==='hintBtn'){buyHint();return}
+ if(id==='reqBtn'){if(amt<=0||amt>S.coins)return;const r={id:Date.now(),c:amt,m:Math.round(amt*rate()*100)/100,t:nowTxt(),s:'wait'};S.requests.unshift(r);if(S.requests.length>100)S.requests.length=100;addCoins(-amt,'Отложено на обмен у родителей');save();renderShop();toast('Запрос отправлен родителям!');return}
+ if(id==='nameOk'){const v=$('#nameIn').value.trim().slice(0,20);S.name=v;save();$('#welcome').classList.remove('on');renderHome();return}
+ if(id==='lock'){parentOK=false;renderParent();return}
+ if(id==='rateSave'){const v=+$('#rateIn').value;if(v>=0){S.settings.rate=v;save();toast('Курс сохранён');renderParent()}return}
+ if(id==='adjOk'){const v=Math.round(+$('#adjIn').value);if(!v)return;addCoins(v,($('#adjWhy').value.trim()||(v>0?'Начислено родителями':'Списано родителями')).slice(0,40));save();renderParent();return}
+ if(id==='nmSave'){S.name=$('#nmIn').value.trim().slice(0,20);save();toast('Имя сохранено');return}
+ if(id==='pinSave'){const v=$('#pinIn').value.trim();if(/^\d{4}$/.test(v)){S.settings.pin=v;save();toast('ПИН изменён');$('#pinIn').value=''}else toast('ПИН — ровно 4 цифры');return}
+ if(id==='hintSave'){const v=Math.round(+$('#hintIn').value);if(v>=0){S.settings.hint=v;save();toast('Цена подсказки сохранена')}return}
+ if(id==='bkMake'){$('#bk').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));return}
+ if(id==='bkCopy'){const v=$('#bk').value||btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#bk').value=v;try{navigator.clipboard.writeText(v).then(()=>toast('Скопировано'),()=>{$('#bk').select();toast('Выделено — скопируйте вручную')})}catch(err){$('#bk').select()}return}
+ if(id==='bkLoad'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(typeof o.coins!=='number')throw 0;S=merge(o);save();renderAll();toast('Прогресс загружен')}catch(err){toast('Не получилось прочитать копию')}return}
+ if(id==='resetBtn'){if(!resetArm){resetArm=true;renderParent();setTimeout(()=>{resetArm=false;if(cur==='parent'&&parentOK)renderParent()},4000);return}const keep=S.settings,nm=S.name;S=merge({settings:keep,name:nm});resetArm=false;save();renderAll();toast('Прогресс сброшен');return}
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;
+ if(cur==='task'){if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault()}else if(e.key==='Backspace'){key('⌫');e.preventDefault()}else if(e.key==='Enter'){$('#act').click();e.preventDefault()}}
+ if(cur==='parent'&&!parentOK&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`[data-pin="${e.key}"]`);if(b)b.click()}
+});
+function renderAll(){renderCoins();show(cur==='task'&&!T?'home':cur);if(cur==='task')renderTask()}
+
+renderCoins();renderHome();
+if(!S.name)$('#welcome').classList.add('on');
+connect();setTimeout(()=>{if(!dbRef)connect()},2500);
+}
+</script>
+</body>
+</html>
