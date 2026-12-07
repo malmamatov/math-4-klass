@@ -206,11 +206,46 @@ textarea{width:100%;min-height:90px;font:14px/1.4 monospace;border:2px solid var
 .toast.on{opacity:1}
 .fly{position:fixed;width:40px;height:40px;z-index:70;pointer-events:none;transition:transform .8s cubic-bezier(.3,-.3,.6,1),opacity .8s}
 .sync{font-size:14px;color:var(--muted);font-weight:700}
+/* handwriting & free solving */
+.ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:3;color:var(--blue);cursor:crosshair}
+.erasing .ink{cursor:cell}
+.col{position:relative}
+.penmode{--cw:64px}
+.penmode .cell.in{font:700 42px/1 Caveat,cursive}
+.penmode .cell.in.sm{height:40px;font-size:28px}
+.wstrip{position:relative;display:flex;gap:6px;padding:6px;border:3px solid var(--line);border-radius:14px;background:var(--card);width:min(100%,470px)}
+.wstrip.bad{border-color:var(--red)}
+.ws{flex:1 1 0;max-width:54px;min-width:30px;height:66px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;font:700 44px/1 Caveat,cursive;color:var(--blue);cursor:pointer}
+.ws.on{border:3px solid var(--blue);background:var(--soft)}
+.wstrip.bad .ws{color:var(--red)}
+.nbh{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin:4px 0 8px}
+.nbw{overflow-x:auto;padding-bottom:2px}
+.nb{position:relative;display:grid;grid-template-columns:repeat(var(--cols),40px);background:var(--card);border:2px solid var(--line);border-radius:14px;width:max-content;overflow:hidden}
+.nc{width:40px;height:46px;border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);display:grid;place-items:center;font:700 34px/1 Caveat,cursive;color:var(--blue);cursor:pointer}
+.nc.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--blue)}
+.nc.bad{background:var(--redsoft);color:var(--red)}
+.answers{display:grid;gap:10px;margin-top:16px}
+.arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px}
+.opt.sel{border-color:var(--blue);background:var(--soft)}
+.padtop{display:flex;gap:8px;margin-bottom:10px}
+.tb{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-weight:800;font-size:16px}
+.tb.on{background:var(--red);border-color:var(--red);color:#fff}
+.penonly{display:none}
+.penmode .penonly{display:block}
+.penmode .keys{display:none}
+.keys .sym{display:none}
+.pad.free .keys .sym{display:block}
+.calrow{display:flex;gap:18px;align-items:center;justify-content:center;margin:16px 0 6px}
+.caltarget{font-size:96px;font-weight:900;color:var(--blue);width:80px;text-align:center;line-height:1}
+.calbox{position:relative;width:190px;height:190px;border:3px dashed var(--blue);border-radius:22px;display:grid;place-items:center;background:var(--paper)}
+.cws{font:700 120px/1 Caveat,cursive;color:var(--green)}
 @media (prefers-reduced-motion:reduce){.fly{display:none}.meter i{transition:none}}
 @media(max-width:900px){
  .tl{grid-template-columns:minmax(0,1fr)}
  .pad{position:fixed;left:0;right:0;bottom:0;top:auto;border-radius:22px 22px 0 0;border-width:2px 0 0;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:30;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
  .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .padtop{grid-column:1/-1;margin:0}
+ .penmode .pad .act{grid-column:1/-1;height:54px}
  .keys button{height:52px;font-size:24px}
  .act{margin:0;height:auto;font-size:19px}
  #task{padding-bottom:150px}
@@ -255,6 +290,7 @@ textarea{width:100%;min-height:90px;font:14px/1.4 monospace;border:2px solid var
   <div class="tl">
    <div class="sheet" id="sheet"></div>
    <aside class="pad" id="pad">
+    <div class="padtop"><button class="tb" id="modeBtn">Клавиатура</button><button class="tb penonly" id="eraserBtn">Ластик</button></div>
     <div class="keys" id="keys"></div>
     <button class="act" id="act">Проверить</button>
    </aside>
@@ -312,6 +348,13 @@ textarea{width:100%;min-height:90px;font:14px/1.4 monospace;border:2px solid var
  <input type="text" id="nameIn" maxlength="20" autocomplete="off" placeholder="Имя">
  <div class="btns"><button class="btn" id="nameOk">Начать</button></div>
 </div></div>
+<div class="modal" id="calib"><div class="mbox">
+ <h2>Научи меня своему почерку</h2>
+ <p id="calIntro" style="font-weight:700;margin:8px 0 0">Напиши каждую цифру так, как пишешь в тетради. Тогда я буду лучше понимать твои ответы. Это займёт минуту.</p>
+ <div class="calrow"><div class="caltarget" id="calT">1</div><div class="calbox" id="calBox"><span class="cws"></span></div></div>
+ <p class="sync" id="calProg" style="text-align:center"></p>
+ <div class="btns"><button class="btn alt" id="calSkip">Пропустить цифру</button><button class="btn" id="calDone">Готово</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -336,7 +379,7 @@ let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
 
 /* ---------- state & saving ---------- */
-const DEF={name:'',coins:0,earned:0,streak:0,best:0,stats:{},errors:[],log:[],requests:[],badges:[],daily:{d:'',n:0,bonus:false},days:[],fixed:0,hintsUsed:0,goals:0,settings:{pin:'1234',rate:10,hint:2},savedAt:0};
+const DEF={name:'',coins:0,earned:0,streak:0,best:0,stats:{},errors:[],log:[],requests:[],badges:[],daily:{d:'',n:0,bonus:false},days:[],fixed:0,hintsUsed:0,goals:0,settings:{pin:'1234',rate:10,hint:2,solve:'free'},savedAt:0};
 const merge=o=>{const s=JSON.parse(JSON.stringify(DEF));Object.assign(s,o||{});s.settings=Object.assign({},DEF.settings,(o||{}).settings);s.daily=Object.assign({},DEF.daily,(o||{}).daily);return s};
 const LS='math4-state-v1';
 let S=merge(null);
@@ -518,7 +561,7 @@ function genEq(l){
  const rules=shuffle([COMP[comp],...shuffle(names.filter(n=>n!==comp)).slice(0,2).map(n=>COMP[n])]);
  steps.push({type:'choice',q:`Как найти неизвестное ${comp}?`,opts:rules,ans:COMP[comp],hint:'Вспомни правило для этого компонента. Подумай: каким действием можно «вернуться назад»?',full:`Правило: ${COMP[comp].toLowerCase()}.`});
  const o=opX(calc[0],calc[1],calc[2]);
- steps.push({type:'num',q:`Вычисли x: ${F(calc[0])} ${calc[1]} ${F(calc[2])} = ?`,ans:x,hint:o.hint,full:`x = ${o.full}`,diag:v=>{const w=[calc[0]+calc[2],calc[0]-calc[2],calc[0]*calc[2]].filter(z=>z!==x);return w.includes(v)?`Похоже, выбрано не то действие. Правило: ${COMP[comp].toLowerCase()}.`:''}});
+ steps.push({type:'num',fin:1,fl:'x =',q:`Вычисли x:${F(calc[0])} ${calc[1]} ${F(calc[2])} = ?`,ans:x,hint:o.hint,full:`x = ${o.full}`,diag:v=>{const w=[calc[0]+calc[2],calc[0]-calc[2],calc[0]*calc[2]].filter(z=>z!==x);return w.includes(v)?`Похоже, выбрано не то действие. Правило: ${COMP[comp].toLowerCase()}.`:''}});
  const lx=left.replace('x',F(x));
  steps.push({type:'num',q:`Проверка. Подставь x = ${F(x)}: ${lx} = ?`,ans:b,hint:'Вычисли левую часть. Если получится то же, что справа, уравнение решено верно.',full:`${lx} = ${F(b)} — как справа, значит, x найден верно.`});
  return{kind:'steps',short:`${left} = ${right}`,text:`Реши уравнение: <span class="big">${left} = ${right}</span>`,steps};
@@ -529,7 +572,7 @@ function genWord(l){
  const W1=()=>{const n=R(2,9),p=R(5,30)*10,m=R(2,6),q=R(10,60)*10;return{text:`${nm} ${vb(g,'купил','купила')} ${n} тетрад${pl(n,['ь','и','ей'])} по ${p} ₸ и ${m} ручк${pl(m,['у','и','ек'])} по ${q} ₸. Сколько тенге ${vb(g,'он','она')} заплатил${vb(g,'','а')} за всю покупку?`,steps:[...actSteps(1,'Узнаем, сколько стоят все тетради',n,'·',p,'₸',`Одна тетрадь стоит ${p} ₸, тетрадей ${n} — одинаковую цену берём ${n} раз, значит, умножаем.`),...actSteps(2,'Узнаем, сколько стоят все ручки',m,'·',q,'₸',`Одна ручка стоит ${q} ₸, ручек ${m} — умножаем.`),...actSteps(3,'Узнаем стоимость всей покупки',n*p,'+',m*q,'₸','Чтобы узнать, сколько стоит всё вместе, складываем стоимость тетрадей и ручек.')]}};
  const W2=()=>{const a=R(20,90),k=R(2,4),b=R(5,a*k-5);return{text:`В первый день в саду собрали ${a} кг яблок, во второй — в ${k} раза больше, а в третий — на ${b} кг меньше, чем во второй. Сколько килограммов яблок собрали за три дня?`,steps:[...actSteps(1,'Узнаем, сколько собрали во второй день',a,'·',k,'кг',`«В ${k} раза больше» — значит, умножаем на ${k}.`),...actSteps(2,'Узнаем, сколько собрали в третий день',a*k,'−',b,'кг',`«На ${b} кг меньше» — значит, вычитаем ${b}.`),...actSteps(3,'Узнаем, сколько собрали за первые два дня',a,'+',a*k,'кг','Чтобы найти, сколько всего, складываем.'),...actSteps(4,'Узнаем, сколько собрали за три дня',a+a*k,'+',a*k-b,'кг','Прибавляем то, что собрали в третий день.')]}};
  const W3=()=>{const c=R(5,50),k=R(12,60),A=c*k,n=R(2,k-2);return{text:`На складе было ${F(A)} кг муки. Её разложили в мешки по ${c} кг. Потом ${n} мешк${pl(n,['','а','ов'])} отправили в магазин. Сколько мешков осталось на складе?`,steps:[...actSteps(1,'Узнаем, сколько получилось мешков',A,':',c,'меш.',`Муку разложили поровну, по ${c} кг в мешок — значит, делим.`),...actSteps(2,'Узнаем, сколько мешков осталось',k,'−',n,'меш.','Мешки отправили — их стало меньше, значит, вычитаем.')]}};
- const W4=()=>{const a=R(8,20),b=R(3,a-2),t=R(3,8);return{text:`Мастер делает ${a} деталей за час, а ученик — ${b} деталей за час. Сколько деталей они сделают вместе за ${t} ч?`,steps:[...actSteps(1,'Узнаем, сколько деталей они делают вместе за 1 час',a,'+',b,'дет.','Работают вместе — складываем, сколько каждый делает за час.'),...actSteps(2,`Узнаем, сколько деталей они сделают за ${t} ч`,a+b,'·',t,'дет.',`Каждый час — ${a+b} деталей, часов ${t}: умножаем.`)]}};
+ const W4=()=>{const a=R(8,20),b=R(3,a-2),t=R(3,8);return{text:`Мастер делает ${a} детал${pl(a,['ь','и','ей'])} за час, а ученик — ${b} детал${pl(b,['ь','и','ей'])} за час. Сколько деталей они сделают вместе за ${t} ч?`,steps:[...actSteps(1,'Узнаем, сколько деталей они делают вместе за 1 час',a,'+',b,'дет.','Работают вместе — складываем, сколько каждый делает за час.'),...actSteps(2,`Узнаем, сколько деталей они сделают за ${t} ч`,a+b,'·',t,'дет.',`Каждый час — ${a+b} деталей, часов ${t}: умножаем.`)]}};
  const W5=()=>{const n=R(3,9),p=R(8,40)*100,m=pick([2,3,4,5,6,7,8,9].filter(x=>x!==n));return{text:`За ${n} одинаковых книг заплатили ${F(n*p)} ₸. Сколько стоят ${m} так${m===1?'ая':'их'} книг${pl(m,['а','и',''])}?`,steps:[...actSteps(1,'Узнаем цену одной книги',n*p,':',n,'₸','Книги одинаковые: общую стоимость делим на количество книг.'),...actSteps(2,`Узнаем, сколько стоят ${m} книг${pl(m,['а','и',''])}`,p,'·',m,'₸','Цену одной книги умножаем на количество.')]}};
  const t=pick(l===1?[W1,W3,W4]:l===2?[W1,W2,W3,W4]:[W2,W4,W5,W1])();
  return{kind:'steps',short:strip(t.text).slice(0,70)+'…',text:t.text,steps:t.steps};
@@ -573,8 +616,8 @@ function genUnit(l){
  const rel={type:'num',q:`Сколько ${s} в 1 ${B}?`,ans:f,unit:s,hint:UNT,full:`1 ${B} = ${f} ${s}.`};
  if(l>=2&&Math.random()<.5){const N=a*f+b;
   return{kind:'steps',short:`${F(N)} ${s} = ? ${B} ? ${s}`,text:`Вырази в более крупных единицах: <span class="big">${F(N)} ${s} = ? ${B} ? ${s}</span>`,steps:[rel,
-   {type:'num',q:`Сколько целых ${B} в ${F(N)} ${s}?`,ans:a,unit:B,hint:`Посчитай, сколько раз по ${f} ${s} помещается в ${F(N)} ${s}.`,full:`${a} · ${f} = ${F(a*f)}, а ${a+1} · ${f} = ${F((a+1)*f)} — уже больше. Значит, ${a} ${B}.`},
-   {type:'num',q:`Сколько ${s} останется?`,ans:b,unit:s,hint:`Из ${F(N)} вычти ${a} · ${f}.`,full:`${F(N)} − ${F(a*f)} = ${b}. Ответ: ${a} ${B} ${b} ${s}.`}]}
+   {type:'num',fin:1,fl:'Ответ',q:`Сколько целых ${B} в ${F(N)} ${s}?`,ans:a,unit:B,hint:`Посчитай, сколько раз по ${f} ${s} помещается в ${F(N)} ${s}.`,full:`${a} · ${f} = ${F(a*f)}, а ${a+1} · ${f} = ${F((a+1)*f)} — уже больше. Значит, ${a} ${B}.`},
+   {type:'num',fin:1,fl:'и',q:`Сколько ${s} останется?`,ans:b,unit:s,hint:`Из ${F(N)} вычти ${a} · ${f}.`,full:`${F(N)} − ${F(a*f)} = ${b}. Ответ: ${a} ${B} ${b} ${s}.`}]}
  }
  return{kind:'steps',short:`${a} ${B} ${b} ${s} = ? ${s}`,text:`Вырази в мелких единицах: <span class="big">${a} ${B} ${b} ${s} = ? ${s}</span>`,steps:[rel,
   {type:'num',q:`Сколько ${s} в ${a} ${B}?`,ans:a*f,unit:s,hint:`В каждом ${B} по ${f} ${s}. Умножь ${a} на ${f}.`,full:`${a} · ${f} = ${F(a*f)} ${s}.`,diag:v=>v===a*(f===1000?100:f===100?10:f===60?100:f)&&v!==a*f?`Похоже, перепутано, сколько ${s} в 1 ${B}. ${UNT.split('. ')[0]}.`:''},
@@ -588,7 +631,7 @@ function genFrac(l){
   const steps=[{type:'choice',q:'Что делаем сначала?',opts:shuffle([`Делим ${N} на ${d} (знаменатель)`,`Умножаем ${N} на ${d}`,`Делим ${N} на ${n} (числитель)`]),ans:`Делим ${N} на ${d} (знаменатель)`,hint:'Знаменатель показывает, на сколько равных частей делим целое. Сначала находим одну долю.',full:`Сначала находим одну долю: делим на знаменатель, ${N} : ${d}.`},
    calcStep(`Одна доля: ${N} : ${d} = ?`,N,':',d,kind==='rest'?'см':''),
    {...calcStep(`Возьми ${n} так${n===1?'ую долю':'их доли'}: ${one} · ${n} = ?`,one,'·',n,kind==='rest'?'см':''),hint:'Числитель показывает, сколько долей взяли. Умножь одну долю на числитель.'}];
-  if(kind==='rest')steps.push(calcStep(`Сколько осталось: ${N} − ${one*n} = ?`,N,'−',one*n,'см'));
+  if(kind==='rest'){Object.assign(steps[2],{fin:1,fl:'Отрезали'});steps.push({...calcStep(`Сколько осталось: ${N} − ${one*n} = ?`,N,'−',one*n,'см'),fin:1,fl:'Осталось'})}
   return{kind:'steps',short:kind==='rest'?`Лента ${N} см, отрезали ${n}/${d}`:`${n}/${d} от ${N}`,text:kind==='rest'?`Длина ленты ${N} см. Отрезали ${frac(n,d)} ленты. Сколько сантиметров ленты отрезали и сколько осталось?`:`Найди ${frac(n,d)} от числа <span class="big" style="display:inline">${N}</span>`,pic:fracSvg(n,d),steps};
  }
  if(kind==='whole'){const p=R(2,l===1?15:120),N=p*d;
@@ -614,13 +657,13 @@ function genGeo(l){
    {type:'choice',q:'По какой формуле найдём периметр?',opts:shuffle(PF),ans:PF[0],hint:PH,full:PH},
    calcStep(`(${a} + ${b}) · 2 = ?`,a+b,'·',2,'см'),
    {type:'choice',q:'По какой формуле найдём площадь?',opts:shuffle(SF),ans:SF[0],hint:SH,full:SH},
-   calcStep(`${a} · ${b} = ?`,a,'·',b,'кв. см')].map((s,i)=>i===1?{...s,full:`(${a} + ${b}) · 2 = ${a+b} · 2 = ${(a+b)*2} см.`,diag:v=>v===a*b?'Это площадь! Периметр — это длина всех сторон вместе.':v===a+b?'Это только две стороны. У прямоугольника 4 стороны: умножь на 2.':''}:s)};
+   calcStep(`${a} · ${b} = ?`,a,'·',b,'кв. см')].map((s,i)=>i===3?{...s,fin:1,fl:'Площадь'}:i===1?{...s,fin:1,fl:'Периметр',full:`(${a} + ${b}) · 2 = ${a+b} · 2 = ${(a+b)*2} см.`,diag:v=>v===a*b?'Это площадь! Периметр — это длина всех сторон вместе.':v===a+b?'Это только две стороны. У прямоугольника 4 стороны: умножь на 2.':''}:s)};
  }
  if(kind==='back'){const a=R(5,30),b=R(2,a-1),S=a*b;
   return{kind:'steps',short:`S = ${S} кв. см, длина ${a} см`,text:`Площадь прямоугольника ${S} кв. см, длина ${a} см. Найди ширину и периметр.`,pic:rectSvg(a,b,`${a} см`,'? см'),steps:[
    {type:'choice',q:'Как найти ширину?',opts:shuffle([`${S} : ${a}`,`${S} − ${a}`,`${S} · ${a}`]),ans:`${S} : ${a}`,hint:'S = a · b. Неизвестный множитель находим делением: площадь делим на длину.',full:`b = S : a = ${S} : ${a}.`},
-   calcStep(`${S} : ${a} = ?`,S,':',a,'см'),
-   {...calcStep(`Периметр: (${a} + ${b}) · 2 = ?`,a+b,'·',2,'см'),hint:PH}]}
+   {...calcStep(`${S} : ${a} = ?`,S,':',a,'см'),fin:1,fl:'Ширина'},
+   {...calcStep(`Периметр: (${a} + ${b}) · 2 = ?`,a+b,'·',2,'см'),hint:PH,fin:1,fl:'Периметр'}]}
  }
  const a=R(3,25),P=a*4;
  return{kind:'steps',short:`Квадрат, P = ${P} см`,text:`Периметр квадрата ${P} см. Найди его площадь.`,pic:rectSvg(a,a,'? см','? см',true),steps:[
@@ -701,10 +744,10 @@ function buildCol(t){
   p2.r[0]={t:'+',cls:'sign'};
   C.rows.push({cells:numRow(a)},{cells:numRow(b,'×')},{bar:1},{label:`${F(a)} · ${u}`},{cells:p1.r},{label:`${F(a)} · ${tn} (пишем под десятками)`},{cells:p2.r},{bar:1},{cells:s.r});
   t.note=`Умножаем по частям: сначала на ${u} единиц, потом на ${tn} десятков (запись со сдвигом), потом складываем.`}
- C.focus=C.order[0];t.col=C;
+ C.focus=C.order[0];C.ink={};t.col=C;
 }
 function rCol(){const C=T.col;
- return `${T.note?`<p style="font-weight:700;margin:0 0 6px">${T.note}</p>`:''}<div class="colw"><div class="col" style="--n:${C.n+1}">${C.rows.map(r=>r.bar?'<div class="bar"></div>':r.label?`<div class="clabel">${r.label}</div>`:`<div class="crow">${r.cells.map(x=>x.k?`<span class="cell in ${C.st[x.k]||''} ${C.focus===x.k&&!T.done?'on':''} ${x.small?'sm':''}" data-k="${x.k}" role="button" tabindex="0">${C.val[x.k]||''}</span>`:`<span class="cell ${x.cls||''}">${x.t}</span>`).join('')}</div>`).join('')}</div></div>${C.msg?`<div class="pen ${C.msgOk?'fixed':''}">${C.msg}</div>`:''}<p class="sync" style="margin-top:6px">Нажми на клетку и вводи цифры. Маленькие клетки сверху — для чисел, которые «запоминаешь» (их можно не заполнять).</p>`}
+ return `${T.note?`<p style="font-weight:700;margin:0 0 6px">${T.note}</p>`:''}<div class="colw"><div class="col" style="--n:${C.n+1}">${C.rows.map(r=>r.bar?'<div class="bar"></div>':r.label?`<div class="clabel">${r.label}</div>`:`<div class="crow">${r.cells.map(x=>x.k?`<span class="${cellCls(x.k)}" data-k="${x.k}" role="button" tabindex="0">${C.val[x.k]||''}</span>`:`<span class="cell ${x.cls||''}">${x.t}</span>`).join('')}</div>`).join('')}</div></div>${C.msg?`<div class="pen ${C.msgOk?'fixed':''}">${C.msg}</div>`:''}<p class="sync" style="margin-top:6px">${PEN?'Пиши цифры прямо в клетках, по одной в клетку. Чтобы исправить — напиши поверх или сотри ластиком.':'Нажми на клетку и вводи цифры.'} Маленькие клетки сверху — для чисел, которые «запоминаешь» (их можно не заполнять).</p>`}
 function checkCol(){
  const C=T.col;let miss=null;const wr=[];
  for(const k of C.order){const cl=C.cells[k];const v=C.val[k]||'';
@@ -713,6 +756,7 @@ function checkCol(){
   if(v===cl.exp){C.st[k]=v===''?'':'ok';continue}
   if(v===''){C.st[k]='miss';miss=miss||k;continue}
   C.st[k]='bad';wr.push(k)}
+ for(const k in C.ink){if(C.st[k]==='ok'&&C.val[k])addSample(C.val[k],C.ink[k]);delete C.ink[k]}
  if(wr.length){const k=wr[0];const cl=C.cells[k];cl.tries=(cl.tries||0)+1;T.wrong++;
   const v=C.val[k];let d=cl.exp===''?'Здесь цифры быть не должно: число уже закончилось (в начале числа 0 не пишут).':cl.diag(v);
   C.msg=`<b>${cl.where}</b>${d?d+' ':''}${cl.tries>=2||cl.exp===''?cl.full:cl.hint}${wr.length>1?` <br>Ещё неверных клеток: ${wr.length-1}.`:''}`;C.msgOk=false;
@@ -727,49 +771,280 @@ function colKey(key){const C=T.col;const k=C.focus;if(!k||T.done)return;
  else{C.val[k]=key;C.st[k]='';const cl=C.cells[k];if(cl.opt)C.focus=cl.to;else{const nk=cl.row+(cl.c+1);if(C.cells[nk])C.focus=nk}}
  renderTask()}
 
+/* ---------- handwriting: $P point-cloud recogniser for digits ---------- */
+const NP=32;
+let PEN=(()=>{try{const v=localStorage.getItem('math4-input');if(v)return v==='pen'}catch(e){}return matchMedia('(any-pointer: coarse)').matches})();
+let penSeen=false;
+const pdist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function normInk(strokes){
+ let p=[];strokes.forEach((s,i)=>s.forEach(q=>p.push({x:q[0],y:q[1],id:i})));if(p.length<2)return null;
+ let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;for(const q of p){mnx=Math.min(mnx,q.x);mny=Math.min(mny,q.y);mxx=Math.max(mxx,q.x);mxy=Math.max(mxy,q.y)}
+ const ar=Math.min(20,Math.max(.05,(mxx-mnx+1)/(mxy-mny+1)));
+ let L=0;for(let i=1;i<p.length;i++)if(p[i].id===p[i-1].id)L+=pdist(p[i-1],p[i]);if(L<1e-6)return null;
+ const I=L/(NP-1);let D=0;const out=[{...p[0]}];
+ for(let i=1;i<p.length;i++){if(p[i].id!==p[i-1].id)continue;const d=pdist(p[i-1],p[i]);if(d>0&&D+d>=I){const t=(I-D)/d;const q={x:p[i-1].x+t*(p[i].x-p[i-1].x),y:p[i-1].y+t*(p[i].y-p[i-1].y),id:p[i].id};out.push(q);p.splice(i,0,q);D=0}else D+=d}
+ while(out.length<NP)out.push({...p[p.length-1]});out.length=NP;
+ const sz=Math.max(mxx-mnx,mxy-mny)||1;let cx=0,cy=0;
+ const pts=out.map(q=>{const x=(q.x-mnx)/sz,y=(q.y-mny)/sz;cx+=x;cy+=y;return[x,y]});cx/=NP;cy/=NP;
+ return{p:pts.map(q=>[+(q[0]-cx).toFixed(3),+(q[1]-cy).toFixed(3)]),ar:+ar.toFixed(3)};
+}
+function cloudDist(a,b,start){const n=a.length;const m=new Uint8Array(n);let sum=0,i=start;do{let mi=0,md=1e9;for(let j=0;j<n;j++){if(m[j])continue;const dx=a[i][0]-b[j][0],dy=a[i][1]-b[j][1],d=dx*dx+dy*dy;if(d<md){md=d;mi=j}}m[mi]=1;sum+=(1-((i-start+n)%n)/n)*Math.sqrt(md);i=(i+1)%n}while(i!==start);return sum}
+function cloudMatch(a,b){const n=a.length,st=Math.floor(Math.sqrt(n));let mn=1e9;for(let i=0;i<n;i+=st)mn=Math.min(mn,cloudDist(a,b,i),cloudDist(b,a,i));return mn}
+const ell=(cx,cy,rx,ry)=>Array.from({length:25},(_,i)=>{const t=-Math.PI/2-i/24*2*Math.PI;return[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]});
+const EIGHT=Array.from({length:41},(_,i)=>{const t=i/40*2*Math.PI;return[50+26*Math.sin(2*t),50-45*Math.cos(t)]});
+const BASE={
+ 0:[[ell(50,50,30,45)],[ell(50,50,19,45)]],
+ 1:[[[[50,5],[50,95]]],[[[28,28],[55,5],[55,95]]],[[[28,28],[55,5],[55,95]],[[32,95],[78,95]]]],
+ 2:[[[[22,28],[30,12],[50,5],[70,12],[76,30],[68,50],[22,95],[82,95]]],[[[24,22],[45,5],[68,10],[72,30],[52,58],[22,95],[82,92]]]],
+ 3:[[[[22,15],[45,5],[70,12],[72,32],[48,48],[72,60],[76,80],[55,95],[22,88]]],[[[20,8],[76,8],[46,44],[70,54],[78,76],[56,95],[22,88]]]],
+ 4:[[[[60,5],[15,65],[85,65]],[[62,30],[62,95]]],[[[25,5],[22,55],[80,55]],[[72,8],[72,95]]],[[[62,95],[62,5],[15,65],[85,65]]],[[[25,5],[22,55],[72,55],[72,8],[72,95]]]],
+ 5:[[[[72,5],[28,5],[24,45],[50,38],[72,52],[74,78],[52,95],[22,86]]],[[[28,5],[24,45],[50,38],[72,52],[74,78],[52,95],[22,86]],[[28,5],[74,5]]]],
+ 6:[[[[70,6],[42,22],[24,55],[26,84],[50,95],[73,82],[74,62],[52,50],[26,62]]],[[[62,5],[30,50],[26,80],[48,95],[72,82],[70,60],[48,52],[28,66]]]],
+ 7:[[[[20,8],[80,8],[42,95]]],[[[20,8],[80,8],[42,95]],[[32,52],[72,52]]],[[[18,22],[22,8],[80,8],[44,95]]]],
+ 8:[[EIGHT],[ell(50,27,20,22),ell(50,72,25,23)]],
+ 9:[[[[74,30],[55,48],[30,42],[26,20],[48,6],[72,14],[74,40],[68,95]]],[[[74,12],[50,5],[28,18],[30,38],[52,45],[74,32],[74,12],[74,95]]],[[[74,14],[52,5],[28,16],[30,38],[54,44],[74,26]],[[74,10],[70,95]]]],
+ '+':[[[[50,12],[50,88]],[[12,50],[88,50]]],[[[12,50],[88,50]],[[50,12],[50,88]]]],
+ '-':[[[[10,50],[90,50]]]],
+ '=':[[[[12,35],[88,35]],[[12,65],[88,65]]]],
+ 'x':[[[[15,12],[85,88]],[[85,12],[15,88]]],[[[20,15],[50,45],[80,85]],[[80,15],[20,85]]]],
+ '(':[[[[68,4],[42,25],[34,50],[42,75],[68,96]]]],
+ ')':[[[[32,4],[58,25],[66,50],[58,75],[32,96]]]],
+ '<':[[[[82,12],[18,50],[82,88]]]],
+ '>':[[[[18,12],[82,50],[18,88]]]]
+};
+const TPL=[];
+for(const d in BASE)for(const v of BASE[d])for(const k of [-.28,0,.28]){const n=normInk(v.map(s=>s.map(([x,y])=>[x+k*(50-y),y])));if(n)TPL.push({d,p:n.p,ar:n.ar})}
+const INKKEY='math4-ink-v1';let MY={};
+try{MY=JSON.parse(localStorage.getItem(INKKEY)||'{}')||{}}catch(e){MY={}}
+const mySamples=()=>Object.values(MY).reduce((a,x)=>a+x.length,0);
+function addSample(d,strokes){const n=normInk(strokes);if(!n||!/^[\d+\-=x()<>]$/.test(d))return;(MY[d]=MY[d]||[]).push(n);if(MY[d].length>12)MY[d].shift();try{localStorage.setItem(INKKEY,JSON.stringify(MY))}catch(e){}}
+function recogChar(strokes,cell){
+ const lim=cell*.22;const dots=[],rest=[];
+ for(const s of strokes){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of s){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}(Math.max(c-a,d-b)<lim?dots:rest).push(s)}
+ if(!rest.length)return dots.length===1?{d:'·'}:dots.length>1?{d:':'}:null;
+ return recog(rest,true);
+}
+function recog(strokes,all){
+ const n=normInk(strokes);if(!n)return null;const best={};
+ const test=(t,bonus)=>{if(!all&&!/\d/.test(t.d))return;const s=cloudMatch(n.p,t.p)+.9*Math.abs(Math.log(n.ar/t.ar))-bonus;if(best[t.d]===undefined||s<best[t.d])best[t.d]=s};
+ for(const t of TPL)test(t,0);
+ for(const d in MY)for(const t of MY[d])test({d,p:t.p,ar:t.ar},.15);
+ const r=Object.entries(best).sort((a,b)=>a[1]-b[1]);
+ return r[0][1]>9?null:{d:r[0][0],score:r[0][1],alts:r.slice(1,3).map(x=>x[0])};
+}
+let inks=[];
+function killInks(){inks.forEach(k=>k.destroy());inks=[]}
+function flushInks(){inks.forEach(k=>k.flushNow())}
+let ERASER=false;
+function makeInk(host,getSlots,onDigit,onTap,delay,opts){opts=opts||{};
+ const cv=document.createElement('canvas');cv.className='ink';host.appendChild(cv);const ctx=cv.getContext('2d');
+ let W=0,H=0,cur=null,ptr=null,timer=null;const pend=new Map();
+ const draw=()=>{ctx.clearRect(0,0,W,H);ctx.lineWidth=3.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=getComputedStyle(cv).color;
+  const line=s=>{ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);for(const p of s)ctx.lineTo(p[0],p[1]);ctx.stroke()};
+  for(const v of pend.values())v.forEach(line);if(cur)line(cur)};
+ const size=()=>{const r=host.getBoundingClientRect();const dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
+ const inkRO=new ResizeObserver(size);inkRO.observe(host);
+ const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const slotAt=(x,y,tol=1200)=>{const hr=host.getBoundingClientRect();let best=null,bd=1e9;for(const s of getSlots()){const r=s.el.getBoundingClientRect();const L=r.left-hr.left,T0=r.top-hr.top;const dx=Math.max(L-x,0,x-L-r.width),dy=Math.max(T0-y,0,y-T0-r.height);const d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}return bd<=tol?best:null};
+ const flush=()=>{clearTimeout(timer);const items=[...pend.entries()];pend.clear();draw();for(const [id,st] of items)onDigit(id,st)};
+ const schedule=()=>{clearTimeout(timer);if(pend.size)timer=setTimeout(flush,delay||650)};
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;else if(e.pointerType==='touch'&&penSeen)return;if(ptr!==null)return;ptr=e.pointerId;try{cv.setPointerCapture(ptr)}catch(err){}clearTimeout(timer);cur=[pos(e)];e.preventDefault();draw()});
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==ptr||!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (evs.length?evs:[e]))cur.push(pos(ev));draw()});
+ const up=e=>{if(e.pointerId!==ptr)return;ptr=null;const s=cur;cur=null;if(!s){draw();return}
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of s){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}
+  if(ERASER&&opts.onErase){const ids=new Set();for(const p of s){const sl=slotAt(p[0],p[1],0);if(sl)ids.add(sl.id)}for(const id of ids)pend.delete(id);draw();opts.onErase([...ids]);return}
+  const slot=slotAt((a+c)/2,(b+d)/2);
+  if(c-a<5&&d-b<5&&!(opts.dots&&slot)){if(slot&&onTap)onTap(slot.id);draw();schedule();return}
+  if(slot){if(!pend.has(slot.id))pend.set(slot.id,[]);pend.get(slot.id).push(s)}
+  draw();schedule()};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ const api={destroy(){inkRO.disconnect();clearTimeout(timer);cv.remove()},flushNow(){if(pend.size)flush()}};inks.push(api);return api;
+}
+const notRead=()=>toast('Не получилось разобрать цифру. Напиши её ещё раз, покрупнее.');
+function cellCls(k){const C=T.col;return `cell in ${C.st[k]||''} ${C.focus===k&&!T.done?'on':''} ${C.cells[k].opt?'sm':''}`}
+function patchCol(){document.querySelectorAll('.col .cell.in').forEach(el=>{const k=el.dataset.k;el.className=cellCls(k);el.textContent=T.col.val[k]||''})}
+function attachColInk(){
+ const host=$('.col');if(!host)return;const C=T.col;
+ makeInk(host,()=>[...host.querySelectorAll('.cell.in')].map(el=>({id:el.dataset.k,el})),
+  (k,st)=>{if(T.done||!T.col)return;const r=recog(st);if(!r){notRead();return}C.val[k]=r.d;C.st[k]='';C.ink[k]=st;C.focus=k;patchCol()},
+  k=>{C.focus=k;patchCol()},0,{onErase:ids=>{ids.forEach(k=>{C.val[k]='';C.st[k]='';delete C.ink[k]});patchCol()}});
+}
+function patchStripEl(host,s){if(!host||!s)return;host.classList.toggle('bad',!!s.bad);[...host.querySelectorAll('.ws')].forEach((x,i)=>{x.textContent=s.slots[i]||'';x.classList.toggle('on',!PEN&&FOC&&FOC.a===host.dataset.ai&&FOC.j===i)})}
+function attachStrip(host,getS,after){
+ makeInk(host,()=>[...host.querySelectorAll('.ws')].map((el,i)=>({id:i,el})),
+  (i,st)=>{const s=getS();if(!s)return;if(s.bad){s.slots.fill('');s.inks=[];s.bad=false}const r=recog(st);if(!r){notRead();return}s.slots[i]=r.d;s.inks[i]=st;after(s)},null,0,
+  {onErase:ids=>{const s=getS();if(!s)return;s.bad=false;ids.forEach(i=>{s.slots[i]='';s.inks[i]=null});after(s)}});
+}
+const stepAfter=s=>{s.val=s.slots.join('').replace(/^0+(?=\d)/,'');patchStripEl($('#wstrip'),s)};
+function attachStripInk(){const host=$('#wstrip');if(host)attachStrip(host,()=>{const s=curStep();return s&&s.type==='num'?s:null},stepAfter)}
+
+/* ---------- free solving: the child writes the solution, the site checks it ---------- */
+let FOC=null;
+const disp=ch=>ch==null?'':ch==='-'?'−':ch;
+const pretty=s=>s.replace(/\*/g,' · ').replace(/\//g,' : ').replace(/-/g,' − ').replace(/\+/g,' + ').replace(/\s+/g,' ').trim();
+function answersOf(t){
+ let arr=t.steps.filter(s=>s.fin);
+ if(t.topic==='div'){const q=t.steps.find(s=>s.meta&&s.meta.role==='quot'),r=t.steps.find(s=>s.meta&&s.meta.role==='rem');arr=r&&r.ans?[{...q,fl:'Частное'},{...r,fl:'Остаток'}]:[{...q,fl:'Частное'}]}
+ if(!arr.length)arr=[t.steps[t.steps.length-1]];
+ return arr.map(s=>s.type==='choice'?{sign:true,a:s.ans,l:'Знак'}:{a:s.ans,u:s.unit||'',l:s.fl||'Ответ'});
+}
+function initFree(t){
+ t.mode='free';t.answers=answersOf(t);t.att=0;t.freeMsg='';t.hintI=0;
+ const onlySign=t.answers.every(a=>a.sign);
+ const rowsBy={div:8,ord:6,word:7,eq:6,move:6,geo:6,frac:5,unit:4,num:3};
+ t.G={rows:onlySign?0:(rowsBy[t.topic]||5),cols:0,ch:{},ink:{},bad:{}};
+ t.ansV=t.answers.map(()=>({slots:Array(8).fill(''),inks:[],sign:'',bad:false}));
+ const fi=t.answers.findIndex(a=>!a.sign);
+ FOC=t.G.rows?{g:'0-0'}:fi>=0?{a:String(fi),j:0}:null;
+}
+function rFree(){
+ const G=T.G;let h='';
+ if(G.rows){
+  if(!G.cols){const w=$('#sheet').clientWidth||700;G.cols=Math.max(10,Math.min(22,Math.floor((w-8)/40)))}
+  h+=`<div class="nbh"><b>Решение</b><span class="sync">${PEN?'Пиши по клеточкам, как в тетради: одна цифра или знак в клетке.':'Нажми на клетку и набирай на клавиатуре.'} Знаки: + − · : = x ( ). Каждую строку со знаком «=» я проверю.</span></div><div class="nbw"><div class="nb" id="nb" style="--cols:${G.cols}">`;
+  for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++){const k=r+'-'+c;h+=`<span class="nc ${G.bad[r]?'bad':''} ${!PEN&&FOC&&FOC.g===k?'on':''}" data-g="${k}">${disp(G.ch[k])}</span>`}
+  h+=`</div></div><button class="ghost" id="addRow" style="margin-top:8px">+ строка</button>`}
+ h+=`<div class="answers">${T.answers.map((a,i)=>{const v=T.ansV[i];
+  if(a.sign)return `<div class="arow"><b>${a.l}:</b><div class="opts">${['>','<','='].map(o=>`<button class="opt ${v.sign===o?(v.bad?'bad':'sel'):''}" data-sign="${i}|${o}">${o}</button>`).join('')}</div></div>`;
+  return `<div class="arow"><b>${a.l==='и'||a.l.endsWith('=')?a.l:a.l+':'}</b><div class="wstrip ${v.bad?'bad':''}" data-ai="${i}">${v.slots.map((d,j)=>`<span class="ws ${!PEN&&FOC&&FOC.a===String(i)&&FOC.j===j?'on':''}" data-as="${i}-${j}">${d}</span>`).join('')}</div>${a.u?`<span class="unit">${a.u}</span>`:''}</div>`}).join('')}</div>`;
+ if(T.freeMsg)h+=`<div class="pen ${T.freeOk?'fixed':''}">${T.freeMsg}</div>`;
+ if(!T.done)h+=`<div class="btns"><button class="btn alt" id="toSteps">${T.att?'Разобрать по шагам':'Решать по шагам'}</button></div>`;
+ return h;
+}
+function patchNb(){const G=T.G;document.querySelectorAll('#nb .nc').forEach(el=>{const k=el.dataset.g;el.textContent=disp(G.ch[k]);el.className=`nc ${G.bad[+k.split('-')[0]]?'bad':''} ${!PEN&&FOC&&FOC.g===k?'on':''}`})}
+function patchAns(){document.querySelectorAll('.answers .wstrip').forEach(h=>patchStripEl(h,T.ansV[+h.dataset.ai]))}
+function attachFreeInk(){
+ const nb=$('#nb');const G=T.G;
+ if(nb){const cell=nb.querySelector('.nc').getBoundingClientRect().width||40;
+  makeInk(nb,()=>[...nb.querySelectorAll('.nc')].map(el=>({id:el.dataset.g,el})),
+   (k,st)=>{const r=recogChar(st,cell);if(!r){notRead();return}G.ch[k]=r.d;G.ink[k]=st;delete G.bad[+k.split('-')[0]];patchNb()},null,700,
+   {dots:true,onErase:ids=>{ids.forEach(k=>{delete G.ch[k];delete G.ink[k]});patchNb()}})}
+ document.querySelectorAll('.answers .wstrip').forEach(host=>{const i=+host.dataset.ai;attachStrip(host,()=>T.ansV[i],s=>patchStripEl(host,s))});
+}
+function keyFree(k){
+ if(!FOC)return;
+ if(FOC.g!==undefined){const G=T.G;let [r,c]=FOC.g.split('-').map(Number);
+  if(k==='⌫'){if(G.ch[FOC.g]!=null)delete G.ch[FOC.g];else if(c>0){c--;FOC.g=r+'-'+c;delete G.ch[FOC.g]}}
+  else if(k==='C')delete G.ch[FOC.g];
+  else{G.ch[FOC.g]=k==='−'?'-':k;delete G.bad[r];c++;if(c>=G.cols){c=0;r=Math.min(r+1,G.rows-1)}FOC.g=r+'-'+c}
+  patchNb();return}
+ const v=T.ansV[+FOC.a];if(!/^\d$/.test(k)&&k!=='⌫'&&k!=='C')return;
+ if(v.bad){v.slots.fill('');v.bad=false}
+ if(k==='⌫'){if(v.slots[FOC.j])v.slots[FOC.j]='';else if(FOC.j>0){FOC.j--;v.slots[FOC.j]=''}}
+ else if(k==='C')v.slots[FOC.j]='';
+ else{v.slots[FOC.j]=k;if(FOC.j<7)FOC.j++}
+ patchAns();
+}
+function evalExpr(s,ltr){
+ let i=0;
+ const num=()=>{const st=i;while(i<s.length&&/\d/.test(s[i]))i++;if(st===i)throw 0;return +s.slice(st,i)};
+ const factor=()=>{if(s[i]==='('){i++;const v=expr();if(s[i]!==')')throw 0;i++;return v}return num()};
+ const ap=(v,o,w)=>o==='+'?v+w:o==='-'?v-w:o==='*'?v*w:v/w;
+ const term=()=>{let v=factor();while(s[i]==='*'||s[i]==='/'){const o=s[i++];v=ap(v,o,factor())}return v};
+ const expr=()=>{if(ltr){let v=factor();while(/[+\-*/]/.test(s[i]||'')){const o=s[i++];v=ap(v,o,factor())}return v}let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++];v=ap(v,o,term())}return v};
+ try{const v=expr();return i===s.length?v:null}catch(e){return null}
+}
+const toCalc=s=>s.replace(/[\s ]/g,'').replace(/·/g,'*').replace(/:/g,'/').replace(/−/g,'-');
+function refSol(t){return t.steps.filter(s=>s.type==='num').map(s=>strip(s.full)).slice(-4).join(' ')}
+function checkFree(){
+ flushInks();const G=T.G;G.bad={};const errs=[],notes=[],okRows=[];let xv=null;
+ for(let r=0;r<G.rows;r++){
+  let raw='';for(let c=0;c<G.cols;c++)raw+=G.ch[r+'-'+c]??' ';raw=raw.trim();if(!raw)continue;
+  const s=toCalc(raw).replace(/^\d+\)/,'');if(!s.includes('='))continue;
+  const seg=s.split('=');
+  if(seg.some(x=>!x)){notes.push(`Строка ${r+1}: запись не закончена.`);continue}
+  if(s.includes('x')){if(seg.length===2&&seg[0]==='x'&&!seg[1].includes('x')){const v=evalExpr(seg[1]);if(v!==null)xv=v}continue}
+  const vals=seg.map(x=>evalExpr(x));
+  if(vals.some(v=>v===null)){notes.push(`Строка ${r+1}: не могу прочитать «${esc(pretty(s))}». Проверь знаки и скобки.`);continue}
+  let bad=false;
+  for(let i=0;i<vals.length-1;i++){if(Math.abs(vals[i]-vals[i+1])>1e-9){bad=true;G.bad[r]=1;const m=seg[i].match(/^(\d+)([+\-*/])(\d+)$/);let ex='';if(m){const o=opX(+m[1],{'+':'+','-':'−','*':'·','/':':'}[m[2]],+m[3]);ex=' '+(T.att>=1?o.full:o.hint)}errs.push(`<b>Строка ${r+1}:</b> ${pretty(seg[i])} = ${pretty(seg[i+1])} — здесь ошибка в вычислении.${ex}`);break}}
+  if(!bad)okRows.push(r);
+ }
+ let missing=false;const wrongA=[];
+ T.answers.forEach((a,i)=>{const v=T.ansV[i];v.bad=false;
+  if(a.sign){if(!v.sign)missing=true;else if(v.sign!==a.a){v.bad=true;wrongA.push(i)}}
+  else{const str=v.slots.join('');if(!str)missing=true;else if(+str!==a.a){v.bad=true;wrongA.push(i)}}});
+ if(missing&&!wrongA.length&&!errs.length){T.freeMsg='Запиши ответ в рамочке под решением.';T.freeOk=false;renderTask();return}
+ for(const r of okRows)for(let c=0;c<G.cols;c++){const k=r+'-'+c;if(G.ink[k]&&G.ch[k]&&!/[·:]/.test(G.ch[k]))addSample(G.ch[k],G.ink[k])}
+ T.answers.forEach((a,i)=>{const v=T.ansV[i];if(!a.sign&&!v.bad)v.slots.forEach((d,j)=>{if(d&&v.inks[j])addSample(d,v.inks[j])});v.inks=[]});
+ G.ink={};
+ if(!wrongA.length&&!errs.length){T.freeMsg=T.wrong?'<b>Исправлено!</b>Теперь всё верно.':'';T.freeOk=true;finish();renderTask();return}
+ T.att++;T.wrong++;T.freeOk=false;
+ const parts=[...errs];
+ if(wrongA.length){
+  const diags=new Set();
+  wrongA.forEach(i=>{const a=T.answers[i];if(a.sign)return;const v=+T.ansV[i].slots.join('');for(const s of T.steps)if(s.type==='num'&&s.diag){const d=s.diag(v);if(d)diags.add(d)}});
+  if(T.topic==='ord'){const v=+T.ansV[0].slots.join('');const l=evalExpr(toCalc(T.short),true);if(l!==null&&Math.abs(l-v)<1e-9)diags.add('Похоже, действия выполнены просто слева направо. '+ORDER_RULE)}
+  if(T.topic==='eq'&&xv!==null&&xv===T.answers[0].a)diags.add('В решении x найден верно — перепиши его в ответ.');
+  if(T.topic!=='eq'&&!errs.length){const fin=T.answers.find(a=>!a.sign);const allNums=[];for(let r=0;r<G.rows;r++){let raw='';for(let c=0;c<G.cols;c++)raw+=G.ch[r+'-'+c]??' ';const m=toCalc(raw).match(/=(\d+)$/);if(m)allNums.push(+m[1])}if(fin&&allNums.includes(fin.a))diags.add(`В решении уже получилось ${F(fin.a)} — проверь, что записано в ответе.`)}
+  parts.push(`<b>Ответ неверный.</b> ${[...diags].join(' ')}${!errs.length&&!diags.size?'Вычисления в строках верные — значит, ошибка в ходе решения. Подумай, те ли действия выбраны и с теми ли числами.':''}`)}
+ if(missing)parts.push('Не забудь записать ответ.');
+ parts.push(...notes);
+ if(T.att===1)T.errs.push({q:'Самостоятельное решение',how:refSol(T)});
+ T.freeMsg=parts.join('<br>')+'<br><span class="sync">Исправь (можно писать поверх) и нажми «Проверить» ещё раз. Или нажми «Разобрать по шагам».</span>';
+ renderTask();
+}
+function setPen(v){PEN=v;try{localStorage.setItem('math4-input',v?'pen':'keys')}catch(e){}document.body.classList.toggle('penmode',PEN);
+ const s=curStep();if(s&&s.type==='num'){s.slots=Array(8).fill('');String(s.val||'').split('').forEach((d,i)=>{if(i<8)s.slots[i]=d});s.inks=[]}
+ $('#modeBtn').textContent=PEN?'Клавиатура':'Писать от руки';if(T&&cur==='task')renderTask();
+ maybeCalib()}
+/* calibration */
+const CAL=[1,2,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0];let calI=0;
+function calShow(){$('#calT').textContent=CAL[calI];$('#calProg').textContent=`Цифра ${calI+1} из ${CAL.length}`;$('#calBox .cws').textContent=''}
+function openCalib(intro){calI=0;$('#calIntro').hidden=!intro;$('#calib').classList.add('on');killInks();calShow();
+ const host=$('#calBox');makeInk(host,()=>[{id:0,el:host}],(i,st)=>{addSample(String(CAL[calI]),st);$('#calBox .cws').textContent=CAL[calI];calI++;if(calI>=CAL.length){closeCalib();toast('Спасибо! Теперь я лучше понимаю твой почерк.')}else setTimeout(calShow,350)},null,800)}
+function closeCalib(){$('#calib').classList.remove('on');killInks();if(T&&cur==='task')renderTask()}
+
 /* ---------- task flow ---------- */
 let T=null,lastTopic='mix';
 function startTask(id,fix){
  lastTopic=id;let tid=id;if(id==='mix')tid=pick(TOPICS.filter(t=>t.gen).map(t=>t.id));
  const lvl=levelOf(tid);const t=TOP[tid].gen(lvl);
  Object.assign(t,{topic:tid,lvl,from:id,fix:fix||null,errs:[],wrong:0,hints:0,done:false,cur:0,hintMsg:''});
- if(t.kind==='steps')t.steps.forEach(s=>Object.assign(s,{val:'',tries:0,ok:false,msg:'',sel:[],badOpts:[]}));
+ if(t.kind==='steps'){t.steps.forEach(s=>Object.assign(s,{val:'',tries:0,ok:false,msg:'',sel:[],badOpts:[],slots:Array(8).fill(''),inks:[]}));if(S.settings.solve==='steps')t.mode='steps';else initFree(t)}
  if(t.kind==='col')buildCol(t);
- T=t;show('task');renderTask();window.scrollTo({top:0});
+ T=t;show('task');renderTask();window.scrollTo({top:0});maybeCalib();
 }
+function maybeCalib(){if(PEN&&!mySamples()){let asked=false;try{asked=!!localStorage.getItem('math4-calib-asked');localStorage.setItem('math4-calib-asked','1')}catch(e){asked=true}if(!asked)openCalib(true)}}
 function rSteps(){
  return (T.vis?T.vis(T):'')+T.steps.slice(0,T.cur+1).map((s,i)=>{
   const act=i===T.cur&&!T.done;let ctl='';
-  if(s.type==='num')ctl=`<span class="field ${act?'on':''} ${s.ok?'ok':''} ${s.bad&&act?'bad':''}">${s.val?F(s.val):'&nbsp;'}</span>${s.unit?`<span class="unit">${s.unit}</span>`:''}`;
+  if(s.type==='num'&&PEN&&act)ctl=`<div class="wstrip ${s.bad?'bad':''}" id="wstrip">${s.slots.map(d=>`<span class="ws">${d}</span>`).join('')}</div>${s.unit?`<span class="unit">${s.unit}</span>`:''}`;
+  else if(s.type==='num')ctl=`<span class="field ${act?'on':''} ${s.ok?'ok':''} ${s.bad&&act?'bad':''}">${s.val?F(s.val):'&nbsp;'}</span>${s.unit?`<span class="unit">${s.unit}</span>`:''}`;
   if(s.type==='choice')ctl=`<div class="opts">${s.opts.map((o,j)=>`<button class="opt ${s.ok&&o===s.ans?'ok':''} ${s.badOpts.includes(o)?'bad':''}" data-o="${j}" ${act&&!s.badOpts.includes(o)?'':'disabled'}>${o}</button>`).join('')}</div>`;
   if(s.type==='order')ctl=`<div><div class="expr">${s.tokens.map((x,j)=>s.opsIdx.includes(j)?`<button class="op ${s.sel.includes(j)?'sel':''}" data-op="${j}" ${act?'':'disabled'}><i>${s.sel.indexOf(j)+1}</i>${x}</button>`:`<span class="tk">${typeof x==='number'?F(x):x}</span>`).join('')}</div>${act?'<button class="ghost" data-reset style="margin-top:10px">Сбросить номера</button>':''}</div>`;
   return `<div class="step ${act?'cur':''} ${s.ok?'done':''}"><div class="sq">${s.q}</div><div class="sc">${ctl}</div>${s.msg?`<div class="pen ${s.ok?'fixed':''}">${s.ok?'<b>Исправлено!</b>':''}${s.msg}</div>`:''}</div>`}).join('');
 }
 function renderTask(){
- if(!T)return;const tp=TOP[T.topic];
+ if(!T)return;flushInks();killInks();const tp=TOP[T.topic];
  let h=`<div class="thead"><button class="back" data-go="home">← Темы</button><h3>${T.from==='mix'?'Повторение · ':''}${tp.name}</h3><span class="lvl">уровень ${T.lvl}${T.fix?' · работа над ошибками':''}</span>${T.done?'':`<button class="hintb" id="hintBtn"><svg><use href="#bulb"/></svg>Подсказка · ${S.settings.hint}</button>`}</div>`;
  h+=`<div class="prompt">${T.text}</div>`;
  if(T.pic)h+=`<div class="pic">${T.pic}</div>`;
  if(T.hintMsg&&!T.done)h+=`<div class="note"><b>Подсказка:</b> ${T.hintMsg}</div>`;
- h+=T.kind==='col'?rCol():rSteps();
+ h+=T.kind==='col'?rCol():T.mode==='free'?rFree():rSteps();
  if(T.done)h+=rResult();
  $('#sheet').innerHTML=h;
  renderPad();
- const focusEl=T.done?$('.res'):(T.kind==='steps'?$('.step.cur'):$('.pen')||$('.cell.on'));
- if(focusEl&&T.kind==='steps'||T.done||(T.kind==='col'&&T.col.msg)){const r=focusEl&&focusEl.getBoundingClientRect();const padH=innerWidth<=900?$('#pad').offsetHeight:0;if(r&&(r.bottom>innerHeight-padH-10||r.top<70))focusEl.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ if(PEN&&!T.done){if(T.kind==='col')attachColInk();else if(T.mode==='free')attachFreeInk();else attachStripInk()}
+ const focusEl=T.done?$('.res'):T.kind==='col'?(T.col.msg?$('#sheet .pen'):null):T.mode==='free'?(T.freeMsg?$('#sheet .pen'):null):$('.step.cur');
+ if(focusEl){const r=focusEl.getBoundingClientRect();const padH=innerWidth<=900?$('#pad').offsetHeight:0;if(r&&(r.bottom>innerHeight-padH-10||r.top<70))focusEl.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 }
-function curStep(){return T&&T.kind==='steps'&&!T.done?T.steps[T.cur]:null}
+function curStep(){return T&&T.kind==='steps'&&T.mode!=='free'&&!T.done?T.steps[T.cur]:null}
 function renderPad(){
- const a=$('#act');const s=curStep();
+ const a=$('#act');const s=curStep();const free=!!(T&&T.mode==='free'&&!T.done);
+ $('#pad').classList.toggle('free',free);
+ setTimeout(()=>{$('#task').style.paddingBottom=innerWidth<=900?($('#pad').offsetHeight+24)+'px':''},0);
  a.classList.toggle('go',!!(T&&T.done));
  if(!T||T.done){a.textContent='Следующее →';a.disabled=false}
  else if(s&&s.type==='choice'){a.textContent='Выбери ответ';a.disabled=true}
  else{a.textContent='Проверить';a.disabled=false}
- $('#keys').querySelectorAll('button').forEach(b=>b.disabled=!T||T.done||(s&&s.type!=='num'));
+ $('#keys').querySelectorAll('button').forEach(b=>b.disabled=!T||T.done||(!free&&s&&s.type!=='num'));
 }
 function key(k){
  if(!T||T.done)return;
- if(T.kind==='col')return colKey(k);
+ if(T.kind==='col')return /^\d$|^[C⌫]$/.test(k)?colKey(k):undefined;
+ if(T.mode==='free')return keyFree(k);
+ if(!/^\d$|^[C⌫]$/.test(k))return;
  const s=curStep();if(!s||s.type!=='num')return;
  if(s.bad){s.val='';s.bad=false}
  if(k==='⌫')s.val=s.val.slice(0,-1);else if(k==='C')s.val='';else if(s.val.length<9)s.val=(s.val==='0'?'':s.val)+k;
@@ -780,7 +1055,8 @@ function checkStep(pickV){
  if(s.type==='num'){if(s.val===''){toast('Сначала введи ответ на клавиатуре');return}v=+s.val;ok=v===s.ans}
  if(s.type==='choice'){v=pickV;ok=v===s.ans}
  if(s.type==='order'){if(s.sel.length<s.ans.length){toast('Пронумеруй все действия');return}ok=s.sel.join()===s.ans.join()}
- if(ok){s.ok=true;s.bad=false;if(s.type==='num')s.val=String(s.ans);T.cur++;T.hintMsg='';if(T.cur>=T.steps.length)finish()}
+ if(ok){if(s.type==='num'&&s.inks&&s.inks.length){let j=0;const a=String(s.ans);s.slots.forEach((d,i)=>{if(d!==''){if(s.inks[i]&&a[j]===d)addSample(d,s.inks[i]);j++}});s.inks=[]}
+  s.ok=true;s.bad=false;if(s.type==='num')s.val=String(s.ans);T.cur++;T.hintMsg='';if(T.cur>=T.steps.length)finish()}
  else{s.tries++;T.wrong++;if(s.type==='num')s.bad=true;if(s.type==='choice')s.badOpts.push(v);if(s.type==='order')s.sel=[];
   const d=s.diag&&s.type==='num'?s.diag(v):'';s.msg=(d?d+' ':'')+(s.tries>=2?s.full:s.hint);
   if(s.tries===1)T.errs.push({q:strip(s.q),how:s.full});
@@ -790,7 +1066,7 @@ function checkStep(pickV){
 function finish(){
  T.done=true;const clean=T.wrong===0;const msgs=[];
  const st=S.stats[T.topic]||(S.stats[T.topic]={ok:0,bad:0,tries:0});st.tries++;clean?st.ok++:st.bad++;
- const gain=clean?4+T.lvl:1;addCoins(gain,clean?`Без ошибок: ${TOP[T.topic].name}`:`С исправлениями: ${TOP[T.topic].name}`);let total=gain;
+ const gain=clean?4+T.lvl+(T.mode==='free'||T.kind==='col'?1:0):1;addCoins(gain,clean?`Без ошибок: ${TOP[T.topic].name}`:`С исправлениями: ${TOP[T.topic].name}`);let total=gain;
  if(clean){S.streak++;if(S.streak>S.best)S.best=S.streak;if(S.streak%5===0){addCoins(5,`Серия ${S.streak} подряд`);total+=5;msgs.push(`Серия ${S.streak} подряд без ошибок: +5`)}}else S.streak=0;
  const td=today();if(S.daily.d!==td)S.daily={d:td,n:0,bonus:false};S.daily.n++;if(!S.days.includes(td)){S.days.push(td);if(S.days.length>400)S.days.shift()}
  if(S.daily.n>=10&&!S.daily.bonus){S.daily.bonus=true;S.goals++;addCoins(10,'Цель дня выполнена');total+=10;msgs.push('Цель дня выполнена: +10')}
@@ -809,7 +1085,8 @@ function rResult(){
  <div class="btns">${r.rec?`<button class="btn red" data-fix="${r.rec.id}">Решить похожее</button>`:''}${T.fix&&!r.clean?`<button class="btn red" data-fix="${T.fix}">Ещё раз похожее</button>`:''}<button class="btn green" data-next>Следующее задание</button><button class="btn alt" data-go="home">К темам</button></div></div>`}
 function buyHint(){
  if(!T||T.done)return;const cost=S.settings.hint;let txt;
- if(T.kind==='steps')txt=T.steps[T.cur].hint;else{const C=T.col;const k=C.order.find(k=>!C.cells[k].opt&&(C.val[k]||'')!==C.cells[k].exp);txt=k?`${C.cells[k].where}${C.cells[k].hint}`:'Всё заполнено — нажми «Проверить».';if(k)C.focus=k}
+ if(T.kind==='steps'&&T.mode==='free'){const s=T.steps[Math.min(T.hintI,T.steps.length-1)];txt=`${strip(s.q).replace(/\s*=\s*\?$/,'')} — ${s.hint}`;if(T.hintMsg!==txt&&S.coins>=cost)T.hintI++}
+ else if(T.kind==='steps')txt=T.steps[T.cur].hint;else{const C=T.col;const k=C.order.find(k=>!C.cells[k].opt&&(C.val[k]||'')!==C.cells[k].exp);txt=k?`${C.cells[k].where}${C.cells[k].hint}`:'Всё заполнено — нажми «Проверить».';if(k)C.focus=k}
  if(T.hintMsg===txt){toast('Эта подсказка уже открыта');return}
  if(S.coins<cost){toast(`Подсказка стоит ${coinW(cost)}. Попробуй решить сам(а): после ошибки объяснение появится бесплатно.`);return}
  addCoins(-cost,'Подсказка');T.hints++;S.hintsUsed++;T.hintMsg=txt;save();renderTask();
@@ -893,7 +1170,9 @@ function renderParent(){
  <div class="panel"><h2>Настройки</h2><div class="pgrid">
   <div><label for="nmIn">Имя ребёнка</label><div class="irow"><input type="text" id="nmIn" maxlength="20" value="${esc(S.name)}"><button class="btn" id="nmSave">Сохранить</button></div>
    <label for="pinIn">Новый ПИН (4 цифры)</label><div class="irow"><input type="password" id="pinIn" inputmode="numeric" maxlength="4"><button class="btn" id="pinSave">Сменить</button></div>
-   <label for="hintIn">Цена подсказки (монет)</label><div class="irow"><input type="number" id="hintIn" min="0" value="${S.settings.hint}"><button class="btn" id="hintSave">Сохранить</button></div></div>
+   <label for="hintIn">Цена подсказки (монет)</label><div class="irow"><input type="number" id="hintIn" min="0" value="${S.settings.hint}"><button class="btn" id="hintSave">Сохранить</button></div>
+   <label for="solveSel">Как решать задания</label><div class="irow"><select id="solveSel" style="font:700 16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:46px"><option value="free" ${S.settings.solve!=='steps'?'selected':''}>Свободно: сама пишет решение, сайт проверяет</option><option value="steps" ${S.settings.solve==='steps'?'selected':''}>По шагам: сайт ведёт по решению</option></select><button class="btn" id="solveSave">Сохранить</button></div>
+   <label>Почерк</label><p class="sync" style="margin:0 0 6px">Сохранено образцов почерка на этом устройстве: ${mySamples()}. Сайт учится и сам, когда ответ верный.</p><div class="btns" style="margin:0"><button class="btn alt" id="calibBtn">Обучить почерку</button><button class="btn alt" id="inkReset">Сбросить образцы</button></div></div>
   <div><p class="sync" style="margin-top:12px">${syncState==='cloud'?'Прогресс сохраняется в вашем аккаунте Claude и виден на всех устройствах, где вы вошли.':'Прогресс сохраняется в этом браузере на этом устройстве. Чтобы перенести его на другое устройство, скопируйте резервную копию и вставьте её там.'}</p>
    <label for="bk">Резервная копия</label><textarea id="bk" spellcheck="false"></textarea><div class="btns"><button class="btn alt" id="bkMake">Показать копию</button><button class="btn alt" id="bkCopy">Копировать</button><button class="btn alt" id="bkLoad">Загрузить из поля</button></div>
    <div class="btns"><button class="btn red" id="resetBtn">${resetArm?'Точно? Нажмите ещё раз':'Сбросить весь прогресс'}</button></div></div>
@@ -901,13 +1180,17 @@ function renderParent(){
 }
 
 /* ---------- events ---------- */
-$('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','0','C','⌫'].map(k=>`<button data-key="${k}" class="${k==='C'||k==='⌫'?'fn':''}" aria-label="${k==='C'?'Очистить':k==='⌫'?'Стереть':k}">${k}</button>`).join('');
+$('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','0','C','⌫','+','−','·',':','=','x','(',')'].map((k,i)=>`<button data-key="${k}" class="${k==='C'||k==='⌫'?'fn':''} ${i>11?'sym':''}" aria-label="${k==='C'?'Очистить':k==='⌫'?'Стереть':k}">${k}</button>`).join('');
+document.body.classList.toggle('penmode',PEN);$('#modeBtn').textContent=PEN?'Клавиатура':'Писать от руки';
 document.addEventListener('click',e=>{
- const t=e.target.closest('button,[data-k]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('button,[data-k],[data-g],[data-as]');if(!t)return;const d=t.dataset;
  if(d.go){show(d.go);window.scrollTo({top:0});return}
  if(d.topic){startTask(d.topic);return}
  if(d.key){key(d.key);return}
  if(d.k!==undefined&&T&&T.col&&!T.done){T.col.focus=d.k;renderTask();return}
+ if(d.g!==undefined&&T&&!T.done){FOC={g:d.g};patchNb();patchAns();return}
+ if(d.as!==undefined&&T&&!T.done){const [i,j]=d.as.split('-');FOC={a:i,j:+j};patchNb();patchAns();return}
+ if(d.sign&&T&&!T.done){const [i,o]=d.sign.split('|');T.ansV[+i].sign=o;T.ansV[+i].bad=false;renderTask();return}
  if(d.o!==undefined){const s=curStep();if(s)checkStep(s.opts[+d.o]);return}
  if(d.op!==undefined){const s=curStep();if(!s)return;const i=+d.op;if(s.sel.includes(i))s.sel=s.sel.slice(0,s.sel.indexOf(i));else s.sel.push(i);renderTask();if(s.sel.length===s.ans.length)renderPad();return}
  if(d.reset!==undefined){const s=curStep();if(s){s.sel=[];renderTask()}return}
@@ -919,7 +1202,16 @@ document.addEventListener('click',e=>{
  if(d.appr){const r=S.requests.find(x=>x.id===+d.appr);if(r){r.s='ok';S.log.unshift({t:nowTxt(),d:0,w:`Обмен выдан: ${r.c} монет = ${F(r.m)} ₸`});save();renderParent()}return}
  if(d.decl){const r=S.requests.find(x=>x.id===+d.decl);if(r){r.s='no';addCoins(r.c,'Возврат: обмен отклонён');save();renderParent()}return}
  const id=t.id;
- if(id==='act'){if(!T)return;if(T.done)startTask(lastTopic);else if(T.kind==='col')checkCol();else checkStep();return}
+ if(id==='act'){if(!T)return;flushInks();if(T.done)startTask(lastTopic);else if(T.kind==='col')checkCol();else if(T.mode==='free')checkFree();else checkStep();return}
+ if(id==='addRow'){T.G.rows++;renderTask();return}
+ if(id==='toSteps'){flushInks();T.mode='steps';T.usedSteps=true;T.freeMsg='';T.cur=0;T.hintMsg='';renderTask();return}
+ if(id==='modeBtn'){setPen(!PEN);return}
+ if(id==='eraserBtn'){ERASER=!ERASER;t.classList.toggle('on',ERASER);document.body.classList.toggle('erasing',ERASER);return}
+ if(id==='calSkip'){calI++;if(calI>=CAL.length)closeCalib();else calShow();return}
+ if(id==='calDone'){closeCalib();return}
+ if(id==='calibBtn'){openCalib(false);return}
+ if(id==='inkReset'){MY={};try{localStorage.removeItem(INKKEY)}catch(e){}toast('Образцы почерка удалены');renderParent();return}
+ if(id==='solveSave'){S.settings.solve=$('#solveSel').value;save();toast('Сохранено');return}
  if(id==='hintBtn'){buyHint();return}
  if(id==='reqBtn'){if(amt<=0||amt>S.coins)return;const r={id:Date.now(),c:amt,m:Math.round(amt*rate()*100)/100,t:nowTxt(),s:'wait'};S.requests.unshift(r);if(S.requests.length>100)S.requests.length=100;addCoins(-amt,'Отложено на обмен у родителей');save();renderShop();toast('Запрос отправлен родителям!');return}
  if(id==='nameOk'){const v=$('#nameIn').value.trim().slice(0,20);S.name=v;save();$('#welcome').classList.remove('on');renderHome();return}
@@ -936,7 +1228,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea'))return;
- if(cur==='task'){if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault()}else if(e.key==='Backspace'){key('⌫');e.preventDefault()}else if(e.key==='Enter'){$('#act').click();e.preventDefault()}}
+ if(cur==='task'){const sym={'+':'+','-':'−','*':'·','/':':',':':':','=':'=','x':'x','х':'x','(':'(',')':')'}[e.key];if(sym){key(sym);e.preventDefault()}else if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault()}else if(e.key==='Backspace'){key('⌫');e.preventDefault()}else if(e.key==='Enter'){$('#act').click();e.preventDefault()}}
  if(cur==='parent'&&!parentOK&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`[data-pin="${e.key}"]`);if(b)b.click()}
 });
 function renderAll(){renderCoins();show(cur==='task'&&!T?'home':cur);if(cur==='task')renderTask()}
